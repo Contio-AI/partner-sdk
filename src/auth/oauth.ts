@@ -6,6 +6,7 @@ import axios, { AxiosInstance } from 'axios';
 import https from 'https';
 import qs from 'qs';
 import { OAuthConfig, OAuthTokenResponse, AuthTokens, InitiatePartnerAuthOptions } from '../models/auth';
+import { PKCE_METHOD_S256 } from './pkce';
 
 /**
  * Options for generating the authorization URL
@@ -13,6 +14,22 @@ import { OAuthConfig, OAuthTokenResponse, AuthTokens, InitiatePartnerAuthOptions
 export interface AuthorizationUrlOptions {
   /** Pre-fill and lock the email field on the login page */
   loginHint?: string;
+  /**
+   * PKCE S256 code challenge (see `generatePKCE`). When set, `code_challenge_method=S256` is
+   * sent too, and the token exchange must pass the matching `codeVerifier`.
+   */
+  codeChallenge?: string;
+}
+
+/**
+ * Options for exchanging an authorization code for tokens
+ */
+export interface ExchangeCodeOptions {
+  /**
+   * PKCE code verifier. Required when the authorization URL included a `codeChallenge`;
+   * without it the exchange fails with `invalid_grant` and the code is spent.
+   */
+  codeVerifier?: string;
 }
 
 /**
@@ -101,6 +118,12 @@ export class OAuthClient {
    * const url = oauth.getAuthorizationUrl('random-state', {
    *   loginHint: 'user@example.com'
    * });
+   *
+   * // With PKCE; keep pkce.codeVerifier for exchangeCodeForToken
+   * const pkce = generatePKCE();
+   * const url = oauth.getAuthorizationUrl('random-state', {
+   *   codeChallenge: pkce.codeChallenge
+   * });
    */
   getAuthorizationUrl(state?: string, options?: AuthorizationUrlOptions): string {
     const params = new URLSearchParams({
@@ -110,6 +133,10 @@ export class OAuthClient {
       scope: this.config.scope?.join(' ') || 'openid profile meetings:read meetings:write',
       ...(state && { state }),
       ...(options?.loginHint && { login_hint: options.loginHint }),
+      ...(options?.codeChallenge && {
+        code_challenge: options.codeChallenge,
+        code_challenge_method: PKCE_METHOD_S256,
+      }),
     });
 
     return `${this.config.authorizationUrl}?${params.toString()}`;
@@ -122,8 +149,9 @@ export class OAuthClient {
    * The tokens are automatically stored in the client for subsequent API calls.
    *
    * @param code - The authorization code from the callback URL query parameter
+   * @param options - Optional exchange parameters (e.g., the PKCE `codeVerifier`)
    * @returns The token set including access token, refresh token, and expiration
-   * @throws {Error} If the code is invalid, expired, or already used
+   * @throws {Error} If the code is invalid, expired, or already used, or the PKCE verifier is missing or wrong
    *
    * @example
    * ```typescript
@@ -131,11 +159,16 @@ export class OAuthClient {
    * const code = req.query.code as string;
    * const tokens = await oauth.exchangeCodeForToken(code);
    *
+   * // With PKCE, pass the verifier saved before the redirect
+   * const tokens = await oauth.exchangeCodeForToken(code, {
+   *   codeVerifier: req.session.codeVerifier
+   * });
+   *
    * // Store tokens securely for later use
    * await storeTokens(userId, tokens);
    * ```
    */
-  async exchangeCodeForToken(code: string): Promise<AuthTokens> {
+  async exchangeCodeForToken(code: string, options?: ExchangeCodeOptions): Promise<AuthTokens> {
     try {
       // Use Basic Auth for client authentication (client_secret_basic)
       const auth = Buffer.from(`${this.config.clientId}:${this.config.clientSecret}`).toString('base64');
@@ -146,6 +179,7 @@ export class OAuthClient {
           grant_type: 'authorization_code',
           code,
           redirect_uri: this.config.redirectUri,
+          ...(options?.codeVerifier && { code_verifier: options.codeVerifier }),
         }),
         {
           headers: {
