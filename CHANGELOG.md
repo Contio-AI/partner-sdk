@@ -6,6 +6,23 @@ Versions prior to v1.3.0 were maintained in a private repository (history unavil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-08
+
+### Added
+
+- PKCE (S256) support for the authorization code flow. Contio enforces PKCE
+  since Partner API 1.16: a code issued with a `code_challenge` can only be
+  redeemed with the matching `code_verifier`.
+  - `generatePKCE()` returns a random `codeVerifier` and its S256
+    `codeChallenge`; `computeCodeChallenge(verifier)` derives the challenge.
+  - `getAuthorizationUrl(state, { codeChallenge })` sends `code_challenge`
+    and `code_challenge_method=S256`.
+  - `exchangeCodeForToken(code, { codeVerifier })` sends `code_verifier`.
+  - New exported types: `PKCEPair`, `ExchangeCodeOptions`,
+    `AuthorizationUrlOptions`.
+- Bumped `SDK_VERSION` in `src/client/base.ts` to `1.14.0`.
+- Bumped `package.json` version to `1.14.0`.
+
 ## [1.13.0] - 2026-09-21
 
 ### Changed

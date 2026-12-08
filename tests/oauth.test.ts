@@ -89,6 +89,20 @@ describe('OAuthClient', () => {
 
       expect(url).not.toContain('login_hint');
     });
+
+    it('should include code_challenge and S256 method when codeChallenge is provided', () => {
+      const challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
+      const url = new URL(client.getAuthorizationUrl('random-state', { codeChallenge: challenge }));
+
+      expect(url.searchParams.get('code_challenge')).toBe(challenge);
+      expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    });
+
+    it('should not include PKCE parameters when codeChallenge is not provided', () => {
+      const url = client.getAuthorizationUrl('random-state', { loginHint: 'user@example.com' });
+
+      expect(url).not.toContain('code_challenge');
+    });
   });
 
   describe('exchangeCodeForToken', () => {
@@ -131,6 +145,27 @@ describe('OAuthClient', () => {
       });
 
       await client.exchangeCodeForToken('auth-code-123');
+    });
+
+    it('should not send code_verifier when not provided', async () => {
+      mockAxios.onPost('https://auth.contio.ai/oauth2/token').reply((config) => {
+        expect(new URLSearchParams(config.data).has('code_verifier')).toBe(false);
+        return [200, mockTokenResponse];
+      });
+
+      await client.exchangeCodeForToken('auth-code-123');
+    });
+
+    it('should send code_verifier when provided', async () => {
+      const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+      mockAxios.onPost('https://auth.contio.ai/oauth2/token').reply((config) => {
+        const params = new URLSearchParams(config.data);
+        expect(params.get('code_verifier')).toBe(verifier);
+        expect(params.get('code')).toBe('auth-code-123');
+        return [200, mockTokenResponse];
+      });
+
+      await client.exchangeCodeForToken('auth-code-123', { codeVerifier: verifier });
     });
 
     it('should store tokens internally', async () => {

@@ -39,6 +39,26 @@ const meetings = await user.getMeetings();
 const actionItems = await user.getActionItems();
 ```
 
+### PKCE
+
+Contio supports PKCE (S256) on the authorization code flow. If you send a
+challenge, the token exchange must send the matching verifier, or it fails
+with `invalid_grant` and the code is spent.
+
+```typescript
+import { generatePKCE } from '@contio/partner-sdk';
+
+// Before redirecting: keep the verifier server-side (e.g. in the session)
+const pkce = generatePKCE();
+req.session.codeVerifier = pkce.codeVerifier;
+const authUrl = oauth.getAuthorizationUrl(state, { codeChallenge: pkce.codeChallenge });
+
+// In the callback
+const tokens = await oauth.exchangeCodeForToken(code, {
+  codeVerifier: req.session.codeVerifier,
+});
+```
+
 ### Shared Workspace Provisioning
 
 Provision new users into existing shared workspaces instead of creating individual workspaces:
