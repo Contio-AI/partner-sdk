@@ -12,7 +12,7 @@
 asyncapi: 2.6.0
 info:
     title: Contio Partner Webhook Events
-    version: 1.15.0
+    version: 1.16.0
     description: AsyncAPI specification for Contio Partner webhook events.
     contact:
         name: Contio Partner Support
@@ -1303,6 +1303,10 @@ components:
                         - string
                         - "null"
                     format: email
+                guest_name:
+                    type:
+                        - string
+                        - "null"
                 participant_id:
                     type: string
                     format: uuid

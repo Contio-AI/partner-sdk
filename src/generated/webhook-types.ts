@@ -4,8 +4,8 @@
  * THIS FILE IS AUTO-GENERATED - DO NOT EDIT
  *
  * Source: specs/asyncapi/webhooks.yaml
- * Spec version: 1.15.0
- * Generated: 2026-10-21T09:15:48.416Z
+ * Spec version: 1.16.0
+ * Generated: 2026-12-11T09:12:52.567Z
  *
  * Regenerate: npm run gen-webhook-types
  */
@@ -604,6 +604,7 @@ export interface ParticipantAddedData {
 
 export interface ParticipantInfo {
   'guest_email'?: string | null;
+  'guest_name'?: string | null;
   'participant_id': string;
   'role': string;
   'user_id'?: string | null;
