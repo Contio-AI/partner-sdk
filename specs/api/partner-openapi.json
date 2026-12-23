@@ -13,7 +13,7 @@
       "name": "MIT/Commercial",
       "url": "https://docs.contio.ai/partner-api/license/"
     },
-    "version": "1.12.0"
+    "version": "1.17.0"
   },
   "host": "api.contio.ai",
   "basePath": "/",
@@ -300,6 +300,12 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "401": {
+            "description": "Invalid or expired login transaction",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "500": {
             "description": "Internal server error",
             "schema": {
@@ -346,6 +352,12 @@
             "description": "Bad Request",
             "schema": {
               "$ref": "#/definitions/errors.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Invalid or expired login transaction",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "500": {
@@ -460,6 +472,12 @@
             "description": "Bad Request",
             "schema": {
               "$ref": "#/definitions/errors.ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Invalid client credentials",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "500": {
@@ -707,13 +725,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/app_management.UpdateAppError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -770,13 +806,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/app_management.UpdateAppError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -835,13 +889,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/app_management.UpdateAppStatusError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -959,13 +1031,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body or validation error",
+            "description": "Invalid request body or validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/automation.CreateAutomationError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1090,7 +1180,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or validation error",
+            "description": "Invalid request body or validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/automation.UpdateAutomationError400"
             }
@@ -1103,6 +1193,24 @@
           },
           "404": {
             "description": "Automation not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1147,6 +1255,12 @@
           "204": {
             "description": "No Content"
           },
+          "400": {
+            "description": "The Idempotency-Key header is invalid (code idempotency_key_invalid)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "401": {
             "description": "Authentication required",
             "schema": {
@@ -1155,6 +1269,24 @@
           },
           "404": {
             "description": "Automation not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1218,7 +1350,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or validation error",
+            "description": "Invalid request body or validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/automation.UpdateAutomationError400"
             }
@@ -1231,6 +1363,24 @@
           },
           "404": {
             "description": "Automation not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1415,7 +1565,7 @@
             "description": "No Content"
           },
           "400": {
-            "description": "Invalid connection ID",
+            "description": "Invalid connection ID, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1428,6 +1578,24 @@
           },
           "404": {
             "description": "Connection not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1525,13 +1693,31 @@
             "description": "Rollback successful"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1596,13 +1782,31 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/credential.RotateAPIKeyError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1664,13 +1868,31 @@
             "description": "Rollback successful"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1735,13 +1957,31 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/credential.RotateClientSecretError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1873,13 +2113,31 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/credential.RotateWebhookSecretError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -1988,7 +2246,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or validation error",
+            "description": "Invalid request body or validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/idp.UpdateIdPConfigError400"
             }
@@ -2006,7 +2264,19 @@
             }
           },
           "409": {
-            "description": "Domain already claimed",
+            "description": "Domain already claimed, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2063,7 +2333,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or validation error",
+            "description": "Invalid request body or validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/idp.CreateIdPConfigError400"
             }
@@ -2075,7 +2345,19 @@
             }
           },
           "409": {
-            "description": "IdP config already exists",
+            "description": "IdP config already exists, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2116,6 +2398,12 @@
           "204": {
             "description": "No Content"
           },
+          "400": {
+            "description": "The Idempotency-Key header is invalid (code idempotency_key_invalid)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "schema": {
@@ -2124,6 +2412,24 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2180,7 +2486,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or validation error",
+            "description": "Invalid request body or validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/idp.UpdateIdPConfigError400"
             }
@@ -2198,7 +2504,19 @@
             }
           },
           "409": {
-            "description": "Domain already claimed",
+            "description": "Domain already claimed, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2496,7 +2814,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or backing meeting validation error",
+            "description": "Invalid request body or backing meeting validation error, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2509,6 +2827,24 @@
           },
           "403": {
             "description": "Partner does not have access to the backing meeting's workspace",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2563,6 +2899,12 @@
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2633,7 +2975,7 @@
             }
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2644,8 +2986,32 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "404": {
             "description": "Template not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2694,7 +3060,7 @@
             "description": "Template deleted"
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2705,8 +3071,32 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "404": {
             "description": "Template not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2770,7 +3160,7 @@
             }
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2781,8 +3171,32 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "404": {
             "description": "Template not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2903,7 +3317,7 @@
             "description": "Next step added to template successfully"
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2914,8 +3328,32 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "404": {
             "description": "Template or next step not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2985,7 +3423,7 @@
             "description": "Template next step association updated successfully"
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -2996,8 +3434,32 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "404": {
             "description": "Template or next step not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3053,7 +3515,7 @@
             "description": "Next step removed from template successfully"
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3064,8 +3526,32 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "404": {
             "description": "Template or next step not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3183,13 +3669,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3248,13 +3752,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body or no entities specified",
+            "description": "Invalid request body or no entities specified, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3360,7 +3882,7 @@
             "description": "Toolkit deleted"
           },
           "400": {
-            "description": "Invalid toolkit ID",
+            "description": "Invalid toolkit ID, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3373,6 +3895,24 @@
           },
           "404": {
             "description": "Toolkit not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3436,7 +3976,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3454,7 +3994,19 @@
             }
           },
           "409": {
-            "description": "Deprecated fields provided — use the versioning API",
+            "description": "Deprecated fields provided — use the versioning API, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3714,7 +4266,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3732,7 +4284,19 @@
             }
           },
           "409": {
-            "description": "Draft version already exists",
+            "description": "Draft version already exists, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3852,7 +4416,7 @@
             "description": "Version discarded"
           },
           "400": {
-            "description": "Version is not in draft status",
+            "description": "Version is not in draft status, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3865,6 +4429,24 @@
           },
           "404": {
             "description": "Version not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3935,7 +4517,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -3948,6 +4530,24 @@
           },
           "404": {
             "description": "Version not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4005,7 +4605,7 @@
             "description": "Version published"
           },
           "400": {
-            "description": "Version is not in draft status",
+            "description": "Version is not in draft status, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4020,6 +4620,24 @@
             "description": "Version not found",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse), a canvas template body is not markdown under content_format \\\"markdown\\\" (code toolkit_manifest_content_format), or a canvas template markdown body is outside the canvas Markdown subset: an image, an attachment reference, raw HTML or an unsafe link (code toolkit_manifest_content_unsupported). Content rejections list each violation in violations",
+            "schema": {
+              "$ref": "#/definitions/toolkit.ManifestContentErrorResponse"
             }
           },
           "500": {
@@ -4075,7 +4693,7 @@
             "description": "Version republished"
           },
           "400": {
-            "description": "Version is not in deprecated status",
+            "description": "Version is not in deprecated status, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4090,6 +4708,24 @@
             "description": "Version not found",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse), a canvas template body is not markdown under content_format \\\"markdown\\\" (code toolkit_manifest_content_format), or a canvas template markdown body is outside the canvas Markdown subset: an image, an attachment reference, raw HTML or an unsafe link (code toolkit_manifest_content_unsupported). Content rejections list each violation in violations",
+            "schema": {
+              "$ref": "#/definitions/toolkit.ManifestContentErrorResponse"
             }
           },
           "500": {
@@ -4109,7 +4745,7 @@
             "PartnerClientIdAuth": []
           }
         ],
-        "description": "Retrieves webhook deliveries for the authenticated partner app",
+        "description": "Retrieves webhook deliveries for the authenticated partner app.\nDeliveries recorded while webhook delivery is disabled have status `parked` and are held for 7 days\n(from `created_at`); older parked deliveries become `expired` and are not replayed on re-enable.\nTerminal deliveries (delivered, filtered, abandoned, expired) are purged after 30 days.",
         "produces": [
           "application/json"
         ],
@@ -4120,8 +4756,18 @@
         "operationId": "listWebhookDeliveries",
         "parameters": [
           {
+            "enum": [
+              "pending",
+              "processing",
+              "parked",
+              "delivered",
+              "failed",
+              "abandoned",
+              "expired",
+              "filtered"
+            ],
             "type": "string",
-            "description": "Filter by delivery status (pending, delivered, failed, abandoned)",
+            "description": "Filter by delivery status",
             "name": "status",
             "in": "query"
           },
@@ -4149,6 +4795,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/webhook.WebhookDeliveriesResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid status filter",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
           "401": {
@@ -4228,7 +4880,7 @@
             "PartnerClientIdAuth": []
           }
         ],
-        "description": "Retries a failed webhook delivery",
+        "description": "Retries a failed or expired webhook delivery. Parked deliveries cannot be retried individually;\nre-enable webhook delivery to release them. Webhook delivery must be enabled for the partner app.",
         "produces": [
           "application/json"
         ],
@@ -4259,6 +4911,12 @@
               "$ref": "#/definitions/webhook.WebhookRetryResponse"
             }
           },
+          "400": {
+            "description": "The Idempotency-Key header is invalid (code idempotency_key_invalid)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "401": {
             "description": "Authentication required",
             "schema": {
@@ -4267,6 +4925,24 @@
           },
           "404": {
             "description": "Webhook delivery not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4325,13 +5001,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body or event types",
+            "description": "Invalid request body or event types, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/app_management.UpdateWebhookFilterError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4375,8 +5069,32 @@
               "$ref": "#/definitions/shared.PartnerAppResponse"
             }
           },
+          "400": {
+            "description": "The Idempotency-Key header is invalid (code idempotency_key_invalid)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4435,7 +5153,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body or pending disposition",
+            "description": "Invalid request body or pending disposition, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4446,117 +5164,20 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
-          "500": {
-            "description": "Internal server error",
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          }
-        }
-      }
-    },
-    "/v1/partner/admin/workflow-templates": {
-      "get": {
-        "security": [
-          {
-            "PartnerAPIKeyAuth": [],
-            "PartnerClientIdAuth": []
-          }
-        ],
-        "description": "Retrieves a paginated list of workflow templates owned by the authenticated partner app across all workspaces.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Workflow Management"
-        ],
-        "summary": "List workflow templates",
-        "operationId": "listWorkflowTemplates",
-        "parameters": [
-          {
-            "type": "integer",
-            "default": 50,
-            "description": "Limit",
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "default": 0,
-            "description": "Offset",
-            "name": "offset",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/shared.ListResponse-workflow_PartnerWorkflowTemplateSummary"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
             }
           },
-          "401": {
-            "description": "Authentication required",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          }
-        }
-      }
-    },
-    "/v1/partner/admin/workflow-templates/{id}": {
-      "get": {
-        "security": [
-          {
-            "PartnerAPIKeyAuth": [],
-            "PartnerClientIdAuth": []
-          }
-        ],
-        "description": "Retrieves a single workflow template owned by the authenticated partner app, including the inlined DAG spec.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Workflow Management"
-        ],
-        "summary": "Get a workflow template",
-        "operationId": "getWorkflowTemplate",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Workflow Template ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/workflow.PartnerWorkflowTemplateResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid workflow template ID",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Workflow template not found",
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -4933,7 +5554,7 @@
             ]
           }
         ],
-        "description": "Creates a new action item on behalf of the authenticated user",
+        "description": "Creates a new action item on behalf of the authenticated user. Assigned to the authenticated user unless the request names an assignee. Assign with assigned_to_user_id (a workspace member) or assigned_to_email (a member's email resolves to that member; any other email assigns an external person and the item is delegated); sending both returns 400 validation_error.",
         "consumes": [
           "application/json"
         ],
@@ -4970,13 +5591,31 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/action_item.CreateActionItemError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5058,7 +5697,7 @@
             ]
           }
         ],
-        "description": "Deprecated: use PATCH /v1/partner/user/action-items/{id} instead. Updates an existing action item if accessible to the authenticated user",
+        "description": "Deprecated: use PATCH /v1/partner/user/action-items/{id} instead. Updates an existing action item if accessible to the authenticated user; omitted fields keep their stored values. Assign with assigned_to_user_id (a workspace member) or assigned_to_email (a member's email resolves to that member; any other email assigns an external person and the item is delegated); sending both returns 400 validation_error. Omitting every assignee field keeps the stored assignee and its name. status delegated is derived from an external assignee and cannot be echoed back: omit status to keep it, as a request carrying delegated returns 400.",
         "consumes": [
           "application/json"
         ],
@@ -5103,7 +5742,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/action_item.UpdateActionItemError400"
             }
@@ -5116,6 +5755,24 @@
           },
           "404": {
             "description": "Action item not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5162,7 +5819,7 @@
             "description": "No Content"
           },
           "400": {
-            "description": "Invalid action item ID",
+            "description": "Invalid action item ID, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5175,6 +5832,24 @@
           },
           "404": {
             "description": "Action item not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5195,7 +5870,7 @@
             ]
           }
         ],
-        "description": "Partially updates an existing action item if accessible to the authenticated user. Only provided fields are changed.",
+        "description": "Partially updates an existing action item if accessible to the authenticated user. Only provided fields are changed. Assign with assigned_to_user_id (a workspace member) or assigned_to_email (a member's email resolves to that member; any other email assigns an external person and the item is delegated); sending both returns 400 validation_error. Omitting every assignee field keeps the stored assignee and its name. status delegated is derived from an external assignee and cannot be written: a request carrying it returns 400.",
         "consumes": [
           "application/json"
         ],
@@ -5239,7 +5914,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/action_item.UpdateActionItemError400"
             }
@@ -5252,6 +5927,24 @@
           },
           "404": {
             "description": "Action item not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5388,7 +6081,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5401,6 +6094,24 @@
           },
           "403": {
             "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5613,7 +6324,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5632,6 +6343,24 @@
           },
           "404": {
             "description": "Backlog item not found or not accessible",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5762,7 +6491,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -5786,7 +6515,19 @@
             }
           },
           "409": {
-            "description": "Backlog item already assigned",
+            "description": "Backlog item already assigned, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6019,7 +6760,7 @@
             }
           },
           "400": {
-            "description": "Invalid calendar event ID",
+            "description": "Invalid calendar event ID, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/calendar.CreateMeetingFromCalendarEventError400"
             }
@@ -6036,8 +6777,610 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "500": {
             "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/user/canvases": {
+      "get": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:read"
+            ]
+          }
+        ],
+        "description": "Lists canvases the authenticated user owns or is an explicit collaborator on, most recently updated first. Canvases that are only reachable through workspace-wide or link sharing are never returned. Pass q to run a hybrid full-text search over the title and the Markdown body; matches come back ranked with a match_context snippet. Search runs over the same stored body GET /v1/partner/user/canvases/{id}/content returns. Recent writes, including in-app edits (saved after a short delay), may take a moment to appear in results and snippets.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "List or search canvases",
+        "operationId": "listCanvases",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Search query over title and body (max 500 characters)",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "default": 20,
+            "description": "Maximum items per page (1-100)",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "default": 0,
+            "description": "Number of items to skip",
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/shared.ListResponse-canvas_CanvasSummaryResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:write"
+            ]
+          }
+        ],
+        "description": "Creates a canvas owned by the authenticated user, optionally seeded with Markdown content. The response carries the ETag of the initial body (also as the ETag header) so a follow-up PUT /v1/partner/user/canvases/{id}/content can proceed without a separate read.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "Create a canvas",
+        "operationId": "createCanvas",
+        "parameters": [
+          {
+            "description": "Canvas creation parameters",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/canvas.CreateCanvasRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/canvas.CreateCanvasResponse"
+            },
+            "headers": {
+              "ETag": {
+                "type": "string",
+                "description": "Strong ETag of the initial body"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Canvases are not available on the workspace plan",
+            "schema": {
+              "$ref": "#/definitions/gating.FeatureNotAvailableResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "422": {
+            "description": "The Markdown could not be converted",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "502": {
+            "description": "Collaboration backend unavailable, or the seeded body could not be read back from it",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/user/canvases/{id}": {
+      "get": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:read"
+            ]
+          }
+        ],
+        "description": "Returns the canvas metadata together with the Markdown body and its content_version. content is the same stored body GET /v1/partner/user/canvases/{id}/content returns, though recent writes, including in-app edits (saved after a short delay), may take a moment to appear here. This read carries no ETag: use GET /v1/partner/user/canvases/{id}/content for the ETag needed to replace the body. Canvases the caller cannot see are reported as not found.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "Get a canvas",
+        "operationId": "getCanvas",
+        "parameters": [
+          {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canvas ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/canvas.CanvasResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid canvas ID",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Canvas not found or not accessible",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:write"
+            ]
+          }
+        ],
+        "description": "Soft-deletes the canvas. Only the owner may delete; editor collaborators receive 403. Connected editors are notified and the collaborative document is cleaned up best-effort.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "Delete a canvas",
+        "operationId": "deleteCanvas",
+        "parameters": [
+          {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canvas ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Canvas deleted"
+          },
+          "400": {
+            "description": "Invalid canvas ID",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Canvases are not available on the workspace plan",
+            "schema": {
+              "$ref": "#/definitions/gating.FeatureNotAvailableResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope, or caller is not the canvas owner",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Canvas not found or not accessible",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      },
+      "patch": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:write"
+            ]
+          }
+        ],
+        "description": "Updates the title and/or workspace sharing role of a canvas. Only provided fields change; each is a plain last-writer-wins database update, so no If-Match is required and the body is untouched. Requires editor access.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "Update canvas metadata",
+        "operationId": "updateCanvas",
+        "parameters": [
+          {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canvas ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Fields to update",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/canvas.UpdateCanvasRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/canvas.CanvasResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Canvases are not available on the workspace plan",
+            "schema": {
+              "$ref": "#/definitions/gating.FeatureNotAvailableResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Canvas not found, not accessible, or caller lacks editor access",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/user/canvases/{id}/content": {
+      "get": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:read"
+            ]
+          }
+        ],
+        "description": "Returns the stored Markdown body of the canvas with a strong, content-derived ETag (also sent as the ETag header). This is the read-for-write step: capture the ETag, author your replacement against this exact body, then send it in If-Match on PUT /v1/partner/user/canvases/{id}/content. A canvas with no body returns empty content.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "Get canvas content",
+        "operationId": "getCanvasContent",
+        "parameters": [
+          {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canvas ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/canvas.CanvasContentResponse"
+            },
+            "headers": {
+              "ETag": {
+                "type": "string",
+                "description": "Strong ETag of the returned body"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid canvas ID",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Canvas not found or not accessible",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "502": {
+            "description": "Collaboration backend unavailable",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "canvases:write"
+            ]
+          }
+        ],
+        "description": "Replaces the entire body of the canvas with the supplied Markdown. If-Match is mandatory and must carry the ETag returned by GET /v1/partner/user/canvases/{id}/content, POST /v1/partner/user/canvases or a previous PUT; a request without it is rejected with 400 checksum_required. The replacement is a single compare-and-swap against the current stored body: if anyone changed the body since that ETag was issued, the request fails with 409 checksum_mismatch and the current ETag, and nothing is written — re-read, re-author, and retry. The submitted body is never merged onto newer content. On success the new ETag is returned (also as the ETag header) and GET /v1/partner/user/canvases/{id}/content serves the new body; the metadata read and search may take a moment to reflect it. Empty content is rejected; use DELETE to remove a canvas. Requires editor access.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Canvases"
+        ],
+        "summary": "Replace canvas content",
+        "operationId": "replaceCanvasContent",
+        "parameters": [
+          {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canvas ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "ETag of the body the replacement was authored against",
+            "name": "If-Match",
+            "in": "header",
+            "required": true
+          },
+          {
+            "description": "Replacement body",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/canvas.ReplaceCanvasContentRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/canvas.ReplaceCanvasContentResponse"
+            },
+            "headers": {
+              "ETag": {
+                "type": "string",
+                "description": "Strong ETag of the stored body"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, empty content, or missing If-Match (code checksum_required)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Canvases are not available on the workspace plan",
+            "schema": {
+              "$ref": "#/definitions/gating.FeatureNotAvailableResponse"
+            }
+          },
+          "403": {
+            "description": "Insufficient scope",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Canvas not found, not accessible, or caller lacks editor access",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Content changed since If-Match was issued (code checksum_mismatch; ETag header carries the current value)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "ETag": {
+                "type": "string",
+                "description": "Current ETag of the stored body (when it could be read)"
+              }
+            }
+          },
+          "422": {
+            "description": "The content was rejected (code validation_error): an attachment reference is malformed or not owned by this canvas, or the canvas body cannot be replaced as Markdown",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "502": {
+            "description": "Collaboration backend unavailable",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6146,7 +7489,7 @@
             }
           },
           "403": {
-            "description": "Access denied",
+            "description": "Access denied, or template inactive (code meeting_template_inactive)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6220,7 +7563,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6238,7 +7581,7 @@
             }
           },
           "403": {
-            "description": "Access denied",
+            "description": "Access denied, or template inactive (code meeting_template_inactive)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6249,14 +7592,26 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
-          "500": {
-            "description": "Internal server error",
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
-          "503": {
-            "description": "Template apply backend temporarily unavailable",
+          "500": {
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6440,13 +7795,37 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/meeting.CreateMeetingError400"
             }
           },
           "401": {
             "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Template is inactive (code meeting_template_inactive)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6588,7 +7967,7 @@
             ]
           }
         ],
-        "description": "Retrieves a specific meeting by ID if accessible to the authenticated partner user. When the autopilot_smart_redirect feature flag is enabled and the meeting has been copied to the user's workspace, the response will contain only the redirect_to_meeting_id field pointing to the workspace copy. Clients should follow this redirect to access the correct meeting. The Partner SDK handles this automatically.",
+        "description": "Retrieves a specific meeting by ID if accessible to the authenticated partner user.",
         "produces": [
           "application/json"
         ],
@@ -6608,7 +7987,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Meeting details or smart redirect hint (redirect_to_meeting_id field only when redirecting)",
+            "description": "Meeting details",
             "schema": {
               "$ref": "#/definitions/shared.PartnerMeetingResponse"
             }
@@ -6691,7 +8070,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/meeting.UpdateMeetingError400"
             }
@@ -6703,7 +8082,7 @@
             }
           },
           "403": {
-            "description": "Forbidden / insufficient permissions",
+            "description": "Forbidden / insufficient permissions, or template inactive (code meeting_template_inactive)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6714,14 +8093,26 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
-          "500": {
-            "description": "Internal server error",
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
-          "503": {
-            "description": "Template apply backend unavailable",
+          "500": {
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6856,7 +8247,7 @@
             }
           },
           "400": {
-            "description": "Invalid request parameters",
+            "description": "Invalid request parameters, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -6879,6 +8270,24 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "500": {
             "description": "Internal server error",
             "schema": {
@@ -6897,7 +8306,7 @@
             ]
           }
         ],
-        "description": "Retrieves all agenda items for a specific meeting.",
+        "description": "Retrieves all agenda items for a specific meeting. Structure (order, titles, durations, presenters, status) comes from the stored agenda items; while the meeting is live, an item's description may be served from the collaborative document instead. Edits in the meeting editor that have not been saved yet are not reflected.",
         "consumes": [
           "application/json"
         ],
@@ -7011,7 +8420,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7030,6 +8439,24 @@
           },
           "404": {
             "description": "Meeting not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7106,7 +8533,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7125,6 +8552,24 @@
           },
           "404": {
             "description": "Agenda item not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7186,7 +8631,7 @@
             "description": "Agenda item deleted successfully"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7205,6 +8650,24 @@
           },
           "404": {
             "description": "Agenda item not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7278,7 +8741,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7297,6 +8760,24 @@
           },
           "404": {
             "description": "Agenda item not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7408,7 +8889,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Client-provided idempotency key",
+            "description": "Ignored: multipart uploads are excluded from idempotency",
             "name": "Idempotency-Key",
             "in": "header"
           },
@@ -7611,7 +9092,7 @@
             "description": "No Content"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7630,6 +9111,24 @@
           },
           "404": {
             "description": "Attachment not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7767,7 +9266,7 @@
             }
           },
           "400": {
-            "description": "Invalid meeting ID format or request body",
+            "description": "Invalid meeting ID format or request body, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/calendar.LinkCalendarEventError400"
             }
@@ -7791,7 +9290,19 @@
             }
           },
           "409": {
-            "description": "Calendar event already linked to another meeting",
+            "description": "Calendar event already linked to another meeting, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7856,7 +9367,7 @@
             }
           },
           "400": {
-            "description": "Invalid meeting ID format",
+            "description": "Invalid meeting ID format, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -7875,6 +9386,24 @@
           },
           "404": {
             "description": "Meeting not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8171,7 +9700,7 @@
             "description": "No Content"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8184,6 +9713,24 @@
           },
           "404": {
             "description": "Context not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8397,7 +9944,7 @@
             }
           },
           "400": {
-            "description": "Invalid request parameters, or the meeting has no transcript or summary for AI execution (next_step_no_meeting_content)",
+            "description": "Invalid request parameters, or the meeting has no transcript or summary for AI execution (next_step_no_meeting_content), or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8416,6 +9963,24 @@
           },
           "404": {
             "description": "Meeting or next step not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8542,7 +10107,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8566,7 +10131,116 @@
             }
           },
           "409": {
-            "description": "Participant already exists",
+            "description": "Participant already exists, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/v1/partner/user/meetings/{id}/participants/by-email/{email}": {
+      "delete": {
+        "security": [
+          {
+            "OAuth2Application": [
+              "meetings:write"
+            ]
+          }
+        ],
+        "description": "Removes the participant identified by email from a specific meeting. Works for guests and calendar attendees as well as registered users; the match is case-insensitive. URL-encode the address (for example `+` as `%2B`). When the address has both a registered-user row and a guest row on the meeting, both are removed. Removing an email that is not on the meeting succeeds with 204, matching removal by participant ID. User must be an editor of the meeting.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Participants"
+        ],
+        "summary": "Remove meeting participant by email",
+        "operationId": "removeMeetingParticipantByEmail",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Client-provided idempotency key",
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "format": "uuid",
+            "description": "Meeting ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "format": "email",
+            "description": "Participant email",
+            "name": "email",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Participant removed successfully"
+          },
+          "400": {
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "403": {
+            "description": "User is not an editor of the meeting",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Meeting not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8627,7 +10301,7 @@
             "description": "Participant removed successfully"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8646,6 +10320,24 @@
           },
           "404": {
             "description": "Participant not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -8774,7 +10466,7 @@
           },
           {
             "type": "string",
-            "description": "Client-provided idempotency key",
+            "description": "Ignored: multipart uploads are excluded from idempotency",
             "name": "Idempotency-Key",
             "in": "header"
           },
@@ -9063,7 +10755,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -9080,8 +10772,20 @@
               "$ref": "#/definitions/gating.FeatureNotAvailableResponse"
             }
           },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
           "422": {
-            "description": "Validation error",
+            "description": "Validation error, or the Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -9227,7 +10931,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -9251,13 +10955,19 @@
             }
           },
           "409": {
-            "description": "Session not active",
+            "description": "Session not active, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
             }
           },
           "422": {
-            "description": "Validation error",
+            "description": "Validation error, or the Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -9450,7 +11160,7 @@
             }
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -9468,7 +11178,19 @@
             }
           },
           "409": {
-            "description": "Toolkit already installed",
+            "description": "Toolkit already installed, or a request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse), or the toolkit's stored canvas template content format is no longer supported (code toolkit_manifest_content_format)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -9506,7 +11228,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Client-provided idempotency key",
+            "description": "Ignored: multipart uploads are excluded from idempotency",
             "name": "Idempotency-Key",
             "in": "header"
           },
@@ -9684,229 +11406,6 @@
         }
       }
     },
-    "/v1/partner/user/workflow-runs": {
-      "get": {
-        "security": [
-          {
-            "OAuth2Application": [
-              "workflows:read"
-            ]
-          }
-        ],
-        "description": "Returns a paginated list of workflow runs in the caller's workspace. Optional filters may be supplied to narrow the result set.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Workflow Runs"
-        ],
-        "summary": "List workflow runs",
-        "operationId": "listWorkflowRuns",
-        "parameters": [
-          {
-            "type": "integer",
-            "default": 25,
-            "description": "Limit",
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "default": 0,
-            "description": "Offset",
-            "name": "offset",
-            "in": "query"
-          },
-          {
-            "enum": [
-              "pending",
-              "active",
-              "completed",
-              "failed",
-              "cancelled",
-              "frozen"
-            ],
-            "type": "string",
-            "description": "Filter by run status",
-            "name": "status",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Filter by workflow template ID",
-            "name": "workflow_template_id",
-            "in": "query"
-          },
-          {
-            "enum": [
-              "meeting",
-              "canvas"
-            ],
-            "type": "string",
-            "description": "Filter by originating object type",
-            "name": "originating_type",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/shared.ListResponse-workflow_run_PartnerWorkflowRunResponse"
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          }
-        }
-      },
-      "post": {
-        "security": [
-          {
-            "OAuth2Application": [
-              "workflows:write"
-            ]
-          }
-        ],
-        "description": "Creates and enqueues a new manual workflow run. Autopilot-triggered runs are reserved for internal use and cannot be created via this endpoint.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Workflow Runs"
-        ],
-        "summary": "Trigger a workflow run",
-        "operationId": "createWorkflowRun",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Client-provided idempotency key",
-            "name": "Idempotency-Key",
-            "in": "header"
-          },
-          {
-            "description": "Workflow run creation request",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/workflow_run.PartnerCreateWorkflowRunRequest"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "schema": {
-              "$ref": "#/definitions/workflow_run.PartnerWorkflowRunResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid request body, invalid trigger type, or validation error",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "402": {
-            "description": "Plan upgrade required (Elite)",
-            "schema": {
-              "$ref": "#/definitions/gating.FeatureNotAvailableResponse"
-            }
-          },
-          "404": {
-            "description": "Workflow template not found in the caller's workspace",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          }
-        }
-      }
-    },
-    "/v1/partner/user/workflow-runs/{id}": {
-      "get": {
-        "security": [
-          {
-            "OAuth2Application": [
-              "workflows:read"
-            ]
-          }
-        ],
-        "description": "Returns a single workflow run. The run must belong to the authenticated user's current workspace; otherwise a 404 response is returned.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Workflow Runs"
-        ],
-        "summary": "Get a workflow run",
-        "operationId": "getWorkflowRun",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Workflow Run ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/workflow_run.PartnerWorkflowRunResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid workflow run ID",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Workflow run not found",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/errors.PartnerErrorResponse"
-            }
-          }
-        }
-      }
-    },
     "/v1/partner/user/workspaces/{workspace_id}/toolkits": {
       "get": {
         "security": [
@@ -9916,7 +11415,7 @@
             ]
           }
         ],
-        "description": "Retrieves toolkits currently installed in a workspace with installation details",
+        "description": "Retrieves toolkits currently installed in the authenticated user's workspace with installation details. The workspace_id path parameter must be the authenticated user's workspace; any other workspace returns 404.",
         "produces": [
           "application/json"
         ],
@@ -9929,7 +11428,7 @@
           {
             "type": "string",
             "format": "uuid",
-            "description": "Workspace ID",
+            "description": "Workspace ID (must be the authenticated user's workspace)",
             "name": "workspace_id",
             "in": "path",
             "required": true
@@ -9954,6 +11453,12 @@
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
           },
+          "404": {
+            "description": "Workspace not found",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
           "500": {
             "description": "Internal server error",
             "schema": {
@@ -9972,7 +11477,7 @@
             ]
           }
         ],
-        "description": "Removes a toolkit installation from the authenticated user's workspace",
+        "description": "Removes a toolkit installation from the authenticated user's workspace. The workspace_id path parameter must be the authenticated user's workspace; any other workspace returns 404.",
         "produces": [
           "application/json"
         ],
@@ -9991,7 +11496,7 @@
           {
             "type": "string",
             "format": "uuid",
-            "description": "Workspace ID",
+            "description": "Workspace ID (must be the authenticated user's workspace)",
             "name": "workspace_id",
             "in": "path",
             "required": true
@@ -10010,7 +11515,7 @@
             "description": "Toolkit uninstalled successfully"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Invalid request, or the Idempotency-Key header is invalid (code idempotency_key_invalid)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -10022,7 +11527,25 @@
             }
           },
           "404": {
-            "description": "Toolkit not found or not installed",
+            "description": "Workspace not found, or toolkit not found or not installed",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still being processed (code idempotency_conflict; retry after the Retry-After delay)",
+            "schema": {
+              "$ref": "#/definitions/errors.PartnerErrorResponse"
+            },
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying; sent with code idempotency_conflict"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request (code idempotency_key_reuse)",
             "schema": {
               "$ref": "#/definitions/errors.PartnerErrorResponse"
             }
@@ -10047,7 +11570,10 @@
           "type": "string",
           "enum": [
             "invalid_request",
-            "invalid_due_date"
+            "invalid_due_date",
+            "validation_error",
+            "invalid_status",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_request"
         },
@@ -10070,6 +11596,23 @@
         "title"
       ],
       "properties": {
+        "assigned_to_email": {
+          "description": "Email of the person to assign. A workspace member's email assigns that member; any other email assigns an external person and the item is created with status delegated (unless created completed or cancelled)",
+          "type": "string",
+          "maxLength": 255,
+          "example": "guest@example.com"
+        },
+        "assigned_to_name": {
+          "description": "Display name of an external assignee; only valid with assigned_to_email (max 255 characters)",
+          "type": "string",
+          "maxLength": 255,
+          "example": "Guest Person"
+        },
+        "assigned_to_user_id": {
+          "description": "Workspace member to assign. Omit both assigned_to_user_id and assigned_to_email to assign the authenticated user; sending both returns 400",
+          "type": "string",
+          "example": "123e4567-e89b-12d3-a456-426614174003"
+        },
         "description": {
           "type": "string",
           "maxLength": 1000,
@@ -10137,6 +11680,16 @@
     "action_item.PartnerActionItemResponse": {
       "type": "object",
       "properties": {
+        "assigned_to_email": {
+          "description": "Email of an external assignee (status delegated); set only when assigned_to_user_id is omitted",
+          "type": "string",
+          "example": "guest@example.com"
+        },
+        "assigned_to_name": {
+          "description": "Display name of an external assignee; set only when assigned_to_user_id is omitted",
+          "type": "string",
+          "example": "Guest Person"
+        },
         "assigned_to_user_id": {
           "description": "ID of the user assigned to this action item",
           "type": "string",
@@ -10188,7 +11741,7 @@
           "additionalProperties": {}
         },
         "status": {
-          "description": "Current status (needs_review, accepted, in_progress, blocked, completed, cancelled)",
+          "description": "Current status (needs_review, accepted, in_progress, blocked, completed, cancelled, or delegated when assigned to someone outside the workspace)",
           "type": "string",
           "example": "accepted"
         },
@@ -10214,7 +11767,10 @@
           "enum": [
             "invalid_action_item_id",
             "invalid_request",
-            "invalid_due_date"
+            "invalid_due_date",
+            "validation_error",
+            "invalid_status",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_action_item_id"
         },
@@ -10233,6 +11789,23 @@
     "action_item.UpdateActionItemRequest": {
       "type": "object",
       "properties": {
+        "assigned_to_email": {
+          "description": "Reassigns the item by email. A workspace member's email assigns that member; any other email assigns an external person and the item becomes delegated (completed and cancelled items keep their status)",
+          "type": "string",
+          "maxLength": 255,
+          "example": "guest@example.com"
+        },
+        "assigned_to_name": {
+          "description": "Display name of the external assignee. Sent alone it edits the current external assignee's name and \"\" clears it; omitted, the stored name is kept. Returns 400 on an item assigned to a workspace member",
+          "type": "string",
+          "maxLength": 255,
+          "example": "Guest Person"
+        },
+        "assigned_to_user_id": {
+          "description": "Reassigns the item to a workspace member. Omit both assigned_to_user_id and assigned_to_email to keep the current assignee; sending both, or an empty value (there is no unassign), returns 400",
+          "type": "string",
+          "example": "123e4567-e89b-12d3-a456-426614174003"
+        },
         "description": {
           "type": "string",
           "maxLength": 1000,
@@ -10306,7 +11879,8 @@
           "enum": [
             "invalid_request",
             "invalid_request_body",
-            "validation_error"
+            "validation_error",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_request_body"
         },
@@ -10362,7 +11936,8 @@
           "type": "string",
           "enum": [
             "invalid_request_body",
-            "invalid_status"
+            "invalid_status",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_status"
         },
@@ -10404,7 +11979,8 @@
           "type": "string",
           "enum": [
             "invalid_request_body",
-            "validation_error"
+            "validation_error",
+            "idempotency_key_invalid"
           ],
           "example": "validation_error"
         },
@@ -10613,7 +12189,8 @@
           "type": "string",
           "enum": [
             "invalid_request_body",
-            "validation_error"
+            "validation_error",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_request_body"
         },
@@ -10677,7 +12254,8 @@
           "enum": [
             "invalid_automation_id",
             "invalid_request_body",
-            "validation_error"
+            "validation_error",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_automation_id"
         },
@@ -10981,7 +12559,8 @@
           "type": "string",
           "enum": [
             "invalid_calendar_event_id",
-            "invalid_request"
+            "invalid_request",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_calendar_event_id"
         },
@@ -11037,7 +12616,8 @@
             "invalid_request_body",
             "calendar_event_already_linked",
             "meeting_already_linked",
-            "calendar_workspace_mismatch"
+            "calendar_workspace_mismatch",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_meeting_id"
         },
@@ -11192,6 +12772,369 @@
           "type": "string",
           "maxLength": 255,
           "example": "123e4567-e89b-12d3-a456-426614174006"
+        }
+      }
+    },
+    "canvas.CanvasContentResponse": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "description": "Canvas body as Markdown",
+          "type": "string",
+          "example": "# Q3 planning\n\n- Hiring"
+        },
+        "etag": {
+          "description": "Strong ETag of the body. Echo it in If-Match on PUT /content; also sent as the ETag response header.",
+          "type": "string",
+          "example": "\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\""
+        },
+        "id": {
+          "description": "Unique identifier of the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000010"
+        }
+      }
+    },
+    "canvas.CanvasResponse": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "description": "Markdown body; the same body /content returns. Read /content for its ETag.",
+          "type": "string",
+          "example": "# Q3 planning\n\n- Hiring"
+        },
+        "content_last_edited_by": {
+          "description": "ID of the user whose edit last wrote the body, if known",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "content_version": {
+          "description": "Number of times the body has been written. Not a concurrency token; use the ETag from /content.",
+          "type": "integer",
+          "example": 3
+        },
+        "created_at": {
+          "type": "string",
+          "example": "2026-01-01T00:00:00Z"
+        },
+        "created_by_user_id": {
+          "description": "ID of the user who created the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "id": {
+          "description": "Unique identifier of the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000010"
+        },
+        "owned_by_user_id": {
+          "description": "ID of the user who owns the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "role": {
+          "description": "Caller's effective role on the canvas: EDITOR or VIEWER",
+          "type": "string",
+          "enum": [
+            "EDITOR",
+            "VIEWER"
+          ],
+          "example": "EDITOR"
+        },
+        "template_id": {
+          "description": "Template the canvas was created from or last had applied, if any",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000020"
+        },
+        "title": {
+          "type": "string",
+          "example": "Q3 planning"
+        },
+        "updated_at": {
+          "type": "string",
+          "example": "2026-01-02T00:00:00Z"
+        },
+        "workspace_canvas_role": {
+          "description": "Access granted to every workspace member who is not an explicit collaborator: VIEWER or NOACCESS",
+          "type": "string",
+          "enum": [
+            "VIEWER",
+            "NOACCESS"
+          ],
+          "example": "NOACCESS"
+        },
+        "workspace_id": {
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000001"
+        }
+      }
+    },
+    "canvas.CanvasSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "access_level": {
+          "description": "Caller's access to the canvas: editor (owner or EDITOR collaborator) or viewer",
+          "type": "string",
+          "enum": [
+            "editor",
+            "viewer"
+          ],
+          "example": "editor"
+        },
+        "created_at": {
+          "type": "string",
+          "example": "2026-01-01T00:00:00Z"
+        },
+        "id": {
+          "description": "Unique identifier of the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000010"
+        },
+        "is_owner": {
+          "description": "Whether the authenticated user owns the canvas",
+          "type": "boolean",
+          "example": true
+        },
+        "match_context": {
+          "description": "Snippet of the body around the search match; only present when q was supplied and the body matched",
+          "type": "string",
+          "example": "...the <b>roadmap</b> for Q3..."
+        },
+        "owned_by_user_id": {
+          "description": "ID of the user who owns the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "title": {
+          "type": "string",
+          "example": "Q3 planning"
+        },
+        "updated_at": {
+          "type": "string",
+          "example": "2026-01-02T00:00:00Z"
+        }
+      }
+    },
+    "canvas.CreateCanvasRequest": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "content": {
+          "description": "Initial body in Markdown.",
+          "type": "string",
+          "maxLength": 1000000,
+          "example": "# Q3 planning"
+        },
+        "title": {
+          "description": "Canvas title (1-255 characters)",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1,
+          "example": "Q3 planning"
+        },
+        "workspace_canvas_role": {
+          "description": "Access for workspace members who are not explicit collaborators: VIEWER or NOACCESS (default NOACCESS)",
+          "type": "string",
+          "enum": [
+            "VIEWER",
+            "NOACCESS"
+          ],
+          "example": "NOACCESS"
+        }
+      }
+    },
+    "canvas.CreateCanvasResponse": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "description": "Markdown body; the same body /content returns. Read /content for its ETag.",
+          "type": "string",
+          "example": "# Q3 planning\n\n- Hiring"
+        },
+        "content_last_edited_by": {
+          "description": "ID of the user whose edit last wrote the body, if known",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "content_version": {
+          "description": "Number of times the body has been written. Not a concurrency token; use the ETag from /content.",
+          "type": "integer",
+          "example": 3
+        },
+        "created_at": {
+          "type": "string",
+          "example": "2026-01-01T00:00:00Z"
+        },
+        "created_by_user_id": {
+          "description": "ID of the user who created the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "etag": {
+          "description": "Strong ETag of the initial body; also sent as the ETag response header",
+          "type": "string",
+          "example": "\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\""
+        },
+        "id": {
+          "description": "Unique identifier of the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000010"
+        },
+        "owned_by_user_id": {
+          "description": "ID of the user who owns the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "role": {
+          "description": "Caller's effective role on the canvas: EDITOR or VIEWER",
+          "type": "string",
+          "enum": [
+            "EDITOR",
+            "VIEWER"
+          ],
+          "example": "EDITOR"
+        },
+        "template_id": {
+          "description": "Template the canvas was created from or last had applied, if any",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000020"
+        },
+        "title": {
+          "type": "string",
+          "example": "Q3 planning"
+        },
+        "updated_at": {
+          "type": "string",
+          "example": "2026-01-02T00:00:00Z"
+        },
+        "workspace_canvas_role": {
+          "description": "Access granted to every workspace member who is not an explicit collaborator: VIEWER or NOACCESS",
+          "type": "string",
+          "enum": [
+            "VIEWER",
+            "NOACCESS"
+          ],
+          "example": "NOACCESS"
+        },
+        "workspace_id": {
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000001"
+        }
+      }
+    },
+    "canvas.ReplaceCanvasContentRequest": {
+      "type": "object",
+      "required": [
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "description": "Full replacement body in Markdown. Must not be empty; use DELETE to remove a canvas.",
+          "type": "string",
+          "maxLength": 1000000,
+          "example": "# Q3 planning\n\n- Hiring\n- Budget"
+        }
+      }
+    },
+    "canvas.ReplaceCanvasContentResponse": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "description": "Markdown body; the same body /content returns. Read /content for its ETag.",
+          "type": "string",
+          "example": "# Q3 planning\n\n- Hiring"
+        },
+        "content_last_edited_by": {
+          "description": "ID of the user whose edit last wrote the body, if known",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "content_version": {
+          "description": "Number of times the body has been written. Not a concurrency token; use the ETag from /content.",
+          "type": "integer",
+          "example": 3
+        },
+        "created_at": {
+          "type": "string",
+          "example": "2026-01-01T00:00:00Z"
+        },
+        "created_by_user_id": {
+          "description": "ID of the user who created the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "etag": {
+          "description": "Strong ETag of the body as now stored, for the next PUT; also sent as the ETag response header",
+          "type": "string",
+          "example": "\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\""
+        },
+        "id": {
+          "description": "Unique identifier of the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000010"
+        },
+        "owned_by_user_id": {
+          "description": "ID of the user who owns the canvas",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000003"
+        },
+        "role": {
+          "description": "Caller's effective role on the canvas: EDITOR or VIEWER",
+          "type": "string",
+          "enum": [
+            "EDITOR",
+            "VIEWER"
+          ],
+          "example": "EDITOR"
+        },
+        "template_id": {
+          "description": "Template the canvas was created from or last had applied, if any",
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000020"
+        },
+        "title": {
+          "type": "string",
+          "example": "Q3 planning"
+        },
+        "updated_at": {
+          "type": "string",
+          "example": "2026-01-02T00:00:00Z"
+        },
+        "workspace_canvas_role": {
+          "description": "Access granted to every workspace member who is not an explicit collaborator: VIEWER or NOACCESS",
+          "type": "string",
+          "enum": [
+            "VIEWER",
+            "NOACCESS"
+          ],
+          "example": "NOACCESS"
+        },
+        "workspace_id": {
+          "type": "string",
+          "example": "019abc12-def3-7000-8000-000000000001"
+        }
+      }
+    },
+    "canvas.UpdateCanvasRequest": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "New title (1-255 characters)",
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1,
+          "example": "Q3 planning (final)"
+        },
+        "workspace_canvas_role": {
+          "description": "Access for workspace members who are not explicit collaborators: VIEWER or NOACCESS",
+          "type": "string",
+          "enum": [
+            "VIEWER",
+            "NOACCESS"
+          ],
+          "example": "VIEWER"
         }
       }
     },
@@ -11553,7 +13496,8 @@
           "type": "string",
           "enum": [
             "bad_request",
-            "rate_limit_exceeded"
+            "rate_limit_exceeded",
+            "idempotency_key_invalid"
           ],
           "example": "bad_request"
         },
@@ -11578,7 +13522,8 @@
           "type": "string",
           "enum": [
             "bad_request",
-            "rate_limit_exceeded"
+            "rate_limit_exceeded",
+            "idempotency_key_invalid"
           ],
           "example": "bad_request"
         },
@@ -11602,7 +13547,8 @@
           "description": "Unique identifier for the error type",
           "type": "string",
           "enum": [
-            "bad_request"
+            "bad_request",
+            "idempotency_key_invalid"
           ],
           "example": "bad_request"
         },
@@ -11635,25 +13581,139 @@
             "unauthorized",
             "forbidden",
             "conflict",
+            "content_conflict",
+            "work_item_open",
+            "case_run_active",
+            "model_role_not_allowed",
+            "range_too_large",
+            "case_context_link_not_canvas",
+            "case_context_link_not_case_file",
+            "case_owner_not_removable",
+            "case_request_evidence_invalid",
+            "case_request_not_routable",
+            "case_role_requires_editor",
+            "case_role_requires_membership",
+            "case_role_unknown",
+            "case_route_recipient_is_caller",
+            "case_route_recipient_is_originator",
+            "case_route_recipient_no_access",
+            "case_terminal",
+            "case_email_attachment_unavailable",
+            "case_thread_read_only",
+            "case_thread_unavailable",
+            "case_user_not_workspace_member",
+            "confirmation_required",
+            "no_mailbox_connection",
+            "no_document_connection",
+            "case_context_source_unavailable",
+            "idempotency_key_mismatch",
+            "idempotency_in_flight",
+            "idempotency_key_invalid",
+            "meeting_not_mutable",
+            "meeting_is_template",
+            "canvas_is_template",
+            "selection_mismatch",
+            "location_not_supported",
             "resource_already_exists",
             "too_many_requests",
+            "rate_limit_exceeded",
             "internal_server_error",
             "toolkit_slug_collision",
             "manifest_validation_failed",
             "toolkit_requires_annual",
-            "product_has_no_purchasable_plans"
+            "product_has_no_purchasable_plans",
+            "client_refresh_required",
+            "case_workflow_not_ga",
+            "case_workflow_requires_start",
+            "workflow_not_offered",
+            "invalid_item_ref",
+            "worker_paused",
+            "item_in_progress",
+            "item_not_assigned_to_you",
+            "no_salesforce_connection",
+            "worker_start_disabled",
+            "service_unavailable",
+            "case_publications_disabled",
+            "publications_unavailable",
+            "web_artifact_rejected",
+            "web_artifact_not_found",
+            "companion_pdf_missing",
+            "personal_data_check_blocked",
+            "preview_required",
+            "invalid_expiry",
+            "publication_candidate_expired",
+            "publication_capacity_reached",
+            "named_contact_exists",
+            "named_contact_capacity_reached",
+            "card_not_yours",
+            "card_not_found",
+            "request_pending",
+            "user_in_control",
+            "browser_stopped",
+            "card_owned",
+            "card_open_elsewhere",
+            "card_busy",
+            "card_changed",
+            "control_conflict",
+            "card_ended",
+            "card_expired",
+            "use_saved_login",
+            "off_card_domain",
+            "signing_in",
+            "too_many_redirect_domains",
+            "browser_unavailable",
+            "site_blocked"
           ],
           "example": "not_found"
+        },
+        "current_last_edited_by": {
+          "description": "User who wrote the current version: null when the row records no\neditor, omitted unless current_updated_at is present.",
+          "type": "string",
+          "x-nullable": true
+        },
+        "current_last_edited_via": {
+          "description": "Channel the current version was written through: browser (web or\ndesktop client), mcp (an agent, acting for current_last_edited_by) or\napi (an external API caller). Omitted when the head records none.",
+          "type": "string",
+          "enum": [
+            "browser",
+            "mcp",
+            "api"
+          ],
+          "example": "mcp"
+        },
+        "current_updated_at": {
+          "description": "When the current version was written; accompanies a content_conflict\nwhose head could be read.",
+          "type": "string"
+        },
+        "current_version": {
+          "description": "Current version of content when a guarded write conflicts",
+          "type": "integer"
+        },
+        "item_id": {
+          "description": "Bulk-write item that aborted the request",
+          "type": "string"
         },
         "message": {
           "description": "User-friendly description of what went wrong",
           "type": "string",
           "example": "The requested resource could not be found"
         },
+        "min_client_build": {
+          "description": "Lowest accepted client build; set only with code \"client_refresh_required\"",
+          "type": "string",
+          "example": "v1.87.0"
+        },
         "request_id": {
           "description": "Request identifier to correlate errors with logs",
           "type": "string",
           "example": "abc123xyz"
+        },
+        "status": {
+          "type": "string"
+        },
+        "surface": {
+          "description": "Surface / Status describe a lifecycle-gate rejection: they accompany\ncode \"meeting_not_mutable\" (spec §4.3 / §5.2 envelope) and are omitted\nfor every other error code.",
+          "type": "string"
         }
       }
     },
@@ -11752,7 +13812,8 @@
             "invalid_domain",
             "strict_mode_requires_domains",
             "discovery_fetch_failed",
-            "idp_config_exists"
+            "idp_config_exists",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_request_body"
         },
@@ -12032,7 +14093,8 @@
             "domain_not_verified",
             "invalid_domain",
             "strict_mode_requires_domains",
-            "discovery_fetch_failed"
+            "discovery_fetch_failed",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_request_body"
         },
@@ -12208,7 +14270,8 @@
             "invalid_start_time",
             "invalid_end_time",
             "invalid_time_range",
-            "invalid_start_date"
+            "invalid_start_date",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_start_time"
         },
@@ -12546,7 +14609,8 @@
             "invalid_request",
             "invalid_start_time",
             "invalid_end_time",
-            "invalid_time_range"
+            "invalid_time_range",
+            "idempotency_key_invalid"
           ],
           "example": "invalid_meeting_id"
         },
@@ -12627,7 +14691,7 @@
           "example": 5
         },
         "can_edit": {
-          "description": "Whether the current user can edit this template",
+          "description": "Whether the current user can edit this template. Always false for inactive\ntemplates and for protected templates (Contio's, another partner's, or\ninstalled from such a toolkit), which must be duplicated to customize.",
           "type": "boolean",
           "example": true
         },
@@ -12956,7 +15020,7 @@
       "type": "object",
       "required": [
         "client_id",
-        "email"
+        "login_txn"
       ],
       "properties": {
         "client_id": {
@@ -12972,8 +15036,14 @@
           "example": "S256"
         },
         "email": {
+          "description": "Email is ignored; the user is always taken from login_txn. Deprecated: removed in v2.",
           "type": "string",
           "example": "user@example.com"
+        },
+        "login_txn": {
+          "description": "LoginTxn is the single-use login_txn returned by /auth/verify. The user is taken\nfrom it and email is ignored. It is read here, not spent.",
+          "type": "string",
+          "example": "Zm9vYmFyYmF6..."
         },
         "redirect_uri": {
           "type": "string",
@@ -13026,7 +15096,7 @@
       "required": [
         "client_id",
         "consent",
-        "email",
+        "login_txn",
         "redirect_uri",
         "response_type"
       ],
@@ -13044,12 +15114,19 @@
           "example": "S256"
         },
         "consent": {
+          "description": "Consent is true when the user granted access and false when the user denied it.",
           "type": "boolean",
           "example": true
         },
         "email": {
+          "description": "Email is ignored; the user is always taken from login_txn. Deprecated: removed in v2.",
           "type": "string",
           "example": "user@example.com"
+        },
+        "login_txn": {
+          "description": "LoginTxn is the single-use login_txn returned by /auth/verify. The user is taken\nfrom it and email is ignored. It is spent by this call, including on deny.",
+          "type": "string",
+          "example": "Zm9vYmFyYmF6..."
         },
         "redirect_uri": {
           "type": "string",
@@ -13142,17 +15219,10 @@
     "oauth.PartnerAuthResponse": {
       "type": "object",
       "properties": {
-        "access_token": {
+        "login_txn": {
+          "description": "LoginTxn is a single-use login transaction, valid for 30 minutes, to send as\nlogin_txn on /oauth2/check-consent and /oauth2/authorize. It is a bearer\ncredential: keep it out of URLs and logs.",
           "type": "string",
-          "example": "eyJraWQiOiJrZXkxIiwiYWxnIjoiUlMyNTYifQ..."
-        },
-        "expires_in": {
-          "type": "integer",
-          "example": 3600
-        },
-        "id_token": {
-          "type": "string",
-          "example": "eyJraWQiOiJrZXkxIiwiYWxnIjoiUlMyNTYifQ..."
+          "example": "Zm9vYmFyYmF6..."
         },
         "message": {
           "type": "string",
@@ -13161,10 +15231,6 @@
         "redirect": {
           "type": "string",
           "example": "https://app.example.com/dashboard"
-        },
-        "refresh_token": {
-          "type": "string",
-          "example": "eyJjdHkiOiJKV1QiLCJlbmMiOiJBMjU2R0NNIn0..."
         },
         "success": {
           "type": "boolean",
@@ -13994,6 +16060,33 @@
         }
       }
     },
+    "shared.ListResponse-canvas_CanvasSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "Array of items for the current page",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/canvas.CanvasSummaryResponse"
+          }
+        },
+        "limit": {
+          "description": "Maximum number of items per page",
+          "type": "integer",
+          "example": 50
+        },
+        "offset": {
+          "description": "Number of items skipped from the beginning",
+          "type": "integer",
+          "example": 0
+        },
+        "total": {
+          "description": "Total number of items across all pages",
+          "type": "integer",
+          "example": 100
+        }
+      }
+    },
     "shared.ListResponse-connection_UserConnectionResponse": {
       "type": "object",
       "properties": {
@@ -14372,60 +16465,6 @@
         }
       }
     },
-    "shared.ListResponse-workflow_PartnerWorkflowTemplateSummary": {
-      "type": "object",
-      "properties": {
-        "items": {
-          "description": "Array of items for the current page",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/workflow.PartnerWorkflowTemplateSummary"
-          }
-        },
-        "limit": {
-          "description": "Maximum number of items per page",
-          "type": "integer",
-          "example": 50
-        },
-        "offset": {
-          "description": "Number of items skipped from the beginning",
-          "type": "integer",
-          "example": 0
-        },
-        "total": {
-          "description": "Total number of items across all pages",
-          "type": "integer",
-          "example": 100
-        }
-      }
-    },
-    "shared.ListResponse-workflow_run_PartnerWorkflowRunResponse": {
-      "type": "object",
-      "properties": {
-        "items": {
-          "description": "Array of items for the current page",
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/workflow_run.PartnerWorkflowRunResponse"
-          }
-        },
-        "limit": {
-          "description": "Maximum number of items per page",
-          "type": "integer",
-          "example": 50
-        },
-        "offset": {
-          "description": "Number of items skipped from the beginning",
-          "type": "integer",
-          "example": 0
-        },
-        "total": {
-          "description": "Total number of items across all pages",
-          "type": "integer",
-          "example": 100
-        }
-      }
-    },
     "shared.NextStepResponse": {
       "type": "object",
       "properties": {
@@ -14598,11 +16637,6 @@
           "description": "A highlighted snippet from the meeting's notes explaining why a `q` search matched. Only populated by search endpoints when a query is provided and the match came from notes content; omitted otherwise (e.g. title-only matches).",
           "type": "string",
           "example": "…ship the **xerographic** sidebar redesign…"
-        },
-        "redirect_to_meeting_id": {
-          "description": "ID of the meeting to redirect to if this meeting was merged",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174007"
         },
         "start_time": {
           "description": "Scheduled start time in RFC3339 format",
@@ -15454,6 +17488,38 @@
           "maxLength": 255,
           "minLength": 1,
           "example": "Pipeline Review"
+        }
+      }
+    },
+    "toolkit.ManifestContentErrorResponse": {
+      "description": "Error response for rejected canvas template content (422). Includes one entry per violation.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Unique identifier for the error type, useful for programmatic error handling",
+          "type": "string",
+          "example": "toolkit_manifest_content_unsupported"
+        },
+        "error": {
+          "description": "User-friendly description of what went wrong",
+          "type": "string",
+          "example": "toolkit manifest content is not supported: canvas template content must stay within the canvas Markdown subset (no images, attachment references or raw HTML): canvas template \"kickoff\": line 3: image source must be rome-att://<canvasId>/<attachmentId> (unsupported_image_source)"
+        },
+        "message": {
+          "description": "Deprecated: use error. Set on the idempotency_key_reuse 422, which shares this status.",
+          "type": "string"
+        },
+        "request_id": {
+          "description": "Request identifier to correlate errors with logs",
+          "type": "string",
+          "example": "abc123xyz"
+        },
+        "violations": {
+          "description": "One entry per rejected canvas template field, at most 50; set only on content rejections",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/toolkit.ManifestValidationErrorResponse"
+          }
         }
       }
     },
@@ -16452,224 +18518,6 @@
           "example": true
         }
       }
-    },
-    "workflow.PartnerWorkflowTemplateResponse": {
-      "type": "object",
-      "properties": {
-        "created_at": {
-          "description": "CreatedAt is the timestamp at which the template was created.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "description": {
-          "description": "Description is an optional human-readable description.",
-          "type": "string",
-          "example": "Runs after the meeting ends"
-        },
-        "id": {
-          "description": "ID is the workflow template's unique identifier.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174000"
-        },
-        "is_active": {
-          "description": "IsActive indicates whether the template is active and eligible to be run.",
-          "type": "boolean",
-          "example": true
-        },
-        "name": {
-          "description": "Name is the human-readable template name.",
-          "type": "string",
-          "example": "Post-meeting Follow-up"
-        },
-        "spec": {
-          "description": "Spec is the workflow DAG specification as a JSON object.",
-          "type": "object"
-        },
-        "updated_at": {
-          "description": "UpdatedAt is the timestamp at which the template was last updated.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "workspace_id": {
-          "description": "WorkspaceID is the workspace that owns the template row.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174001"
-        }
-      }
-    },
-    "workflow.PartnerWorkflowTemplateSummary": {
-      "type": "object",
-      "properties": {
-        "created_at": {
-          "description": "CreatedAt is the timestamp at which the template was created.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "description": {
-          "description": "Description is an optional human-readable description.",
-          "type": "string",
-          "example": "Runs after the meeting ends"
-        },
-        "id": {
-          "description": "ID is the workflow template's unique identifier.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174000"
-        },
-        "is_active": {
-          "description": "IsActive indicates whether the template is active and eligible to be run.",
-          "type": "boolean",
-          "example": true
-        },
-        "name": {
-          "description": "Name is the human-readable template name.",
-          "type": "string",
-          "example": "Post-meeting Follow-up"
-        },
-        "updated_at": {
-          "description": "UpdatedAt is the timestamp at which the template was last updated.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "workspace_id": {
-          "description": "WorkspaceID is the workspace that owns the template row.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174001"
-        }
-      }
-    },
-    "workflow_run.PartnerCreateWorkflowRunRequest": {
-      "type": "object",
-      "required": [
-        "originating_id",
-        "originating_type",
-        "workflow_template_id"
-      ],
-      "properties": {
-        "originating_id": {
-          "description": "OriginatingID is the ID of the originating object (required).",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174002"
-        },
-        "originating_type": {
-          "description": "OriginatingType is the kind of object that triggered the run. Accepted values: \"meeting\", \"canvas\".",
-          "type": "string",
-          "enum": [
-            "meeting",
-            "canvas"
-          ],
-          "example": "meeting"
-        },
-        "workflow_template_id": {
-          "description": "WorkflowTemplateID is the ID of the workflow template to run (required).",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174001"
-        }
-      }
-    },
-    "workflow_run.PartnerWorkflowRunResponse": {
-      "type": "object",
-      "properties": {
-        "completed_at": {
-          "description": "CompletedAt is the timestamp at which the run finished.",
-          "type": "string",
-          "example": "2024-01-01T00:05:00Z"
-        },
-        "context_json": {
-          "description": "ContextJSON is the assembled context snapshot for the run as a JSON object.",
-          "type": "object"
-        },
-        "created_at": {
-          "description": "CreatedAt is the timestamp at which the run was created.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "current_step_ids": {
-          "description": "CurrentStepIDs is the list of step IDs currently eligible to run.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "example": [
-            "step-1"
-          ]
-        },
-        "id": {
-          "description": "ID is the workflow run's unique identifier.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174000"
-        },
-        "name": {
-          "description": "Name is the optional display name of the run.",
-          "type": "string",
-          "example": "Post-meeting follow-up"
-        },
-        "originating_id": {
-          "description": "OriginatingID is the ID of the originating object.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174003"
-        },
-        "originating_type": {
-          "description": "OriginatingType is the kind of object that triggered the run.",
-          "type": "string",
-          "enum": [
-            "meeting",
-            "canvas"
-          ],
-          "example": "meeting"
-        },
-        "owner_user_id": {
-          "description": "OwnerUserID is the user whose context owns the run.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174005"
-        },
-        "started_at": {
-          "description": "StartedAt is the timestamp at which run execution began.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "status": {
-          "description": "Status is the current run status.",
-          "type": "string",
-          "enum": [
-            "pending",
-            "active",
-            "completed",
-            "failed",
-            "cancelled",
-            "frozen"
-          ],
-          "example": "pending"
-        },
-        "trigger_type": {
-          "description": "TriggerType indicates how the run was triggered.",
-          "type": "string",
-          "enum": [
-            "manual",
-            "autopilot"
-          ],
-          "example": "manual"
-        },
-        "triggered_by": {
-          "description": "TriggeredBy is the ID of the user who triggered a manual run, if applicable.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174004"
-        },
-        "updated_at": {
-          "description": "UpdatedAt is the timestamp at which the run was last updated.",
-          "type": "string",
-          "example": "2024-01-01T00:00:00Z"
-        },
-        "workflow_template_id": {
-          "description": "WorkflowTemplateID is the template that produced this run.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174001"
-        },
-        "workspace_id": {
-          "description": "WorkspaceID is the workspace that owns the run.",
-          "type": "string",
-          "example": "123e4567-e89b-12d3-a456-426614174002"
-        }
-      }
     }
   },
   "securityDefinitions": {
@@ -16717,8 +18565,7 @@
         "IdP Management",
         "Template Management",
         "Toolkit Management",
-        "Webhook Management",
-        "Workflow Management"
+        "Webhook Management"
       ]
     },
     {
@@ -16729,6 +18576,7 @@
         "Backlog Items",
         "Attachments",
         "Calendar",
+        "Canvases",
         "Chat Sessions",
         "Context",
         "Meetings",
@@ -16736,8 +18584,7 @@
         "Templates",
         "Toolkits",
         "Transcript Import",
-        "User Profile",
-        "Workflow Runs"
+        "User Profile"
       ]
     }
   ],
@@ -16783,10 +18630,6 @@
       "description": "Configure the webhook endpoint that Contio uses to deliver real-time event notifications. You can also filter which event types are delivered and inspect recent delivery attempts.\n\nSee the [Webhook Events reference](/partner-api/api-reference/webhooks/) for the full list of supported event types and payload schemas."
     },
     {
-      "name": "Workflow Management",
-      "description": "Retrieve and inspect the workflow templates owned by your partner application across all connected workspaces. Workflow templates define the automated logic that user-triggered workflow runs execute.\n\n**Required scope:** Admin API key (`X-API-Key` header)."
-    },
-    {
       "name": "Action Items",
       "description": "Retrieve, create, and update action items that have been extracted from meetings. Action items include the task description, owner, due date, and current status."
     },
@@ -16801,6 +18644,10 @@
     {
       "name": "Calendar",
       "description": "Access calendar events linked to Contio meetings. These endpoints let you list upcoming events, retrieve event details, and associate calendar events with Contio meeting records."
+    },
+    {
+      "name": "Canvases",
+      "description": "Create, list, search, read, update, and delete canvases on behalf of a connected user. Lists and reads cover canvases the user owns or is an explicit collaborator on; replacing the body and updating metadata require editor access, and only the owner may delete. A canvas is a standalone collaborative document with a Markdown body. Replacing the body is a compare-and-swap: read the content ETag first and send it in `If-Match` on the replace request.\n\n**Required scopes:** `canvases:read` or `canvases:write` (GET) · `canvases:write` (POST / PUT / PATCH / DELETE)."
     },
     {
       "name": "Chat Sessions",
@@ -16837,10 +18684,6 @@
     {
       "name": "Transcript Import",
       "description": "Import text or audio transcripts into Contio meetings on behalf of a connected user. A single multipart endpoint accepts transcript files (.txt, .md, .srt, .vtt, .pdf) and audio recordings; text imports complete synchronously while audio imports return a job you poll for transcription status. Text/PDF uploads are limited to 50 MiB by default and audio uploads to 2 GiB; oversized uploads return `413 request_too_large`.\n\n**Required scopes:** `meetings:write` (POST) · `meetings:read` or `meetings:write` (job status GET)."
-    },
-    {
-      "name": "Workflow Runs",
-      "description": "Trigger workflow runs on behalf of your users and track their execution status. A workflow run applies a workflow template to a meeting and reports its progress, results, and any errors.\n\n**Required scopes:** `workflows:read` (GET) · `workflows:write` (POST)."
     }
   ]
 }

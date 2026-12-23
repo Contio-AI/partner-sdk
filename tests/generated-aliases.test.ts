@@ -91,12 +91,6 @@ type _ListResponseAliases = [
   >,
   Expect<
     Equals<
-      Generated.RomeApiControllersExternalPartnerAdminSharedListResponseWorkflowPartnerWorkflowTemplateSummary,
-      Generated.SharedListResponseWorkflowPartnerWorkflowTemplateSummary
-    >
-  >,
-  Expect<
-    Equals<
       Generated.RomeApiControllersExternalPartnerUserSharedListResponseActionItemPartnerActionItemResponse,
       Generated.SharedListResponseActionItemPartnerActionItemResponse
     >
@@ -167,12 +161,6 @@ type _ListResponseAliases = [
       Generated.SharedListResponseToolkitToolkitWithInstallationResponse
     >
   >,
-  Expect<
-    Equals<
-      Generated.RomeApiControllersExternalPartnerUserSharedListResponseWorkflowRunPartnerWorkflowRunResponse,
-      Generated.SharedListResponseWorkflowRunPartnerWorkflowRunResponse
-    >
-  >,
 ];
 
 // Names that 1.12's TYPE_RENAMES produced must still be emitted natively.
@@ -196,7 +184,7 @@ describe('generated type surface', () => {
   it('only exposes RomeApi* names as deprecated aliases', () => {
     const index = fs.readFileSync(path.join(generatedDir, 'index.ts'), 'utf8');
     const aliasLines = index.split('\n').filter((line) => /^export type RomeApi\w+ =/.test(line));
-    expect(aliasLines).toHaveLength(28);
+    expect(aliasLines).toHaveLength(26);
     for (const line of aliasLines) {
       const previous = index.split('\n')[index.split('\n').indexOf(line) - 1];
       expect(previous).toMatch(/@deprecated/);

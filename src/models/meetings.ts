@@ -13,7 +13,6 @@ export interface Meeting {
   created_by_user_id: string;
   created_at: string;
   updated_at: string;
-  redirect_to_meeting_id?: string; // Smart redirect hint (CON-1640)
   applied_template_ids?: string[]; // IDs of templates applied to the meeting
   /**
    * Highlighted snippet from the meeting's notes explaining why a search `q`

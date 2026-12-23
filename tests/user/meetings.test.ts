@@ -114,44 +114,9 @@ describe('PartnerUserClient › Meetings', () => {
       expect(meeting.id).toBe('meeting-123');
       expect(meeting.title).toBe('Product Review');
       expect(meeting.summary_notes).toBe('Monthly product review meeting notes');
+      expect(ctx.mockAxios.history.get).toHaveLength(1);
     });
 
-
-    it('should automatically follow smart redirect to workspace copy', async () => {
-      const redirectResponse = {
-        redirect_to_meeting_id: 'meeting-copy-456',
-      };
-
-      const redirectedMeeting: Meeting = {
-        id: 'meeting-copy-456',
-        title: 'Product Review (Copy)',
-        summary_notes: 'Workspace copy of the meeting',
-        start_time: '2025-01-10T15:00:00Z',
-        end_time: '2025-01-10T16:00:00Z',
-        status: 'completed',
-        workspace_id: 'workspace-2',
-        created_by_user_id: 'user-2',
-        created_at: '2025-01-10T16:00:00Z',
-        updated_at: '2025-01-10T16:00:00Z',
-      };
-
-      // First request returns redirect hint
-      ctx.mockAxios.onGet('/meetings/meeting-123').replyOnce(200, redirectResponse);
-      // Second request fetches the redirected meeting
-      ctx.mockAxios.onGet('/meetings/meeting-copy-456').replyOnce(200, redirectedMeeting);
-
-      const meeting = await ctx.userClient.getMeeting('meeting-123');
-
-      // Should return the redirected meeting
-      expect(meeting.id).toBe('meeting-copy-456');
-      expect(meeting.title).toBe('Product Review (Copy)');
-      expect(meeting.workspace_id).toBe('workspace-2');
-
-      // Verify both requests were made
-      expect(ctx.mockAxios.history.get).toHaveLength(2);
-      expect(ctx.mockAxios.history.get[0].url).toBe('/meetings/meeting-123');
-      expect(ctx.mockAxios.history.get[1].url).toBe('/meetings/meeting-copy-456');
-    });
   });
 
   describe('createMeeting', () => {

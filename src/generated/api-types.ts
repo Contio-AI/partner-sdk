@@ -16,7 +16,12 @@ export interface ActionItemCreateActionItemError400 {
    * Unique identifier for the error type
    * @example "invalid_request"
    */
-  code?: "invalid_request" | "invalid_due_date";
+  code?:
+    | "invalid_request"
+    | "invalid_due_date"
+    | "validation_error"
+    | "invalid_status"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request body"
@@ -30,6 +35,23 @@ export interface ActionItemCreateActionItemError400 {
 }
 
 export interface ActionItemCreateActionItemRequest {
+  /**
+   * Email of the person to assign. A workspace member's email assigns that member; any other email assigns an external person and the item is created with status delegated (unless created completed or cancelled)
+   * @maxLength 255
+   * @example "guest@example.com"
+   */
+  assigned_to_email?: string;
+  /**
+   * Display name of an external assignee; only valid with assigned_to_email (max 255 characters)
+   * @maxLength 255
+   * @example "Guest Person"
+   */
+  assigned_to_name?: string;
+  /**
+   * Workspace member to assign. Omit both assigned_to_user_id and assigned_to_email to assign the authenticated user; sending both returns 400
+   * @example "123e4567-e89b-12d3-a456-426614174003"
+   */
+  assigned_to_user_id?: string;
   /**
    * @minLength 1
    * @maxLength 1000
@@ -81,6 +103,16 @@ export interface ActionItemGetActionItemsError400 {
 
 export interface ActionItemPartnerActionItemResponse {
   /**
+   * Email of an external assignee (status delegated); set only when assigned_to_user_id is omitted
+   * @example "guest@example.com"
+   */
+  assigned_to_email?: string;
+  /**
+   * Display name of an external assignee; set only when assigned_to_user_id is omitted
+   * @example "Guest Person"
+   */
+  assigned_to_name?: string;
+  /**
    * ID of the user assigned to this action item
    * @example "123e4567-e89b-12d3-a456-426614174003"
    */
@@ -128,7 +160,7 @@ export interface ActionItemPartnerActionItemResponse {
   /** Partner-specific context data stored with the action item */
   partner_context?: Record<string, unknown>;
   /**
-   * Current status (needs_review, accepted, in_progress, blocked, completed, cancelled)
+   * Current status (needs_review, accepted, in_progress, blocked, completed, cancelled, or delegated when assigned to someone outside the workspace)
    * @example "accepted"
    */
   status?: string;
@@ -150,7 +182,13 @@ export interface ActionItemUpdateActionItemError400 {
    * Unique identifier for the error type
    * @example "invalid_action_item_id"
    */
-  code?: "invalid_action_item_id" | "invalid_request" | "invalid_due_date";
+  code?:
+    | "invalid_action_item_id"
+    | "invalid_request"
+    | "invalid_due_date"
+    | "validation_error"
+    | "invalid_status"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid action item ID format"
@@ -164,6 +202,23 @@ export interface ActionItemUpdateActionItemError400 {
 }
 
 export interface ActionItemUpdateActionItemRequest {
+  /**
+   * Reassigns the item by email. A workspace member's email assigns that member; any other email assigns an external person and the item becomes delegated (completed and cancelled items keep their status)
+   * @maxLength 255
+   * @example "guest@example.com"
+   */
+  assigned_to_email?: string;
+  /**
+   * Display name of the external assignee. Sent alone it edits the current external assignee's name and "" clears it; omitted, the stored name is kept. Returns 400 on an item assigned to a workspace member
+   * @maxLength 255
+   * @example "Guest Person"
+   */
+  assigned_to_name?: string;
+  /**
+   * Reassigns the item to a workspace member. Omit both assigned_to_user_id and assigned_to_email to keep the current assignee; sending both, or an empty value (there is no unassign), returns 400
+   * @example "123e4567-e89b-12d3-a456-426614174003"
+   */
+  assigned_to_user_id?: string;
   /**
    * @minLength 1
    * @maxLength 1000
@@ -327,7 +382,9 @@ export interface AdminListToolkitsParams {
 
 export type AdminPublishToolkitVersionData = any;
 
-export type AdminPublishToolkitVersionError = ErrorsPartnerErrorResponse;
+export type AdminPublishToolkitVersionError =
+  | ErrorsPartnerErrorResponse
+  | ToolkitManifestContentErrorResponse;
 
 export interface AdminPublishToolkitVersionParams {
   /** Toolkit ID */
@@ -338,7 +395,9 @@ export interface AdminPublishToolkitVersionParams {
 
 export type AdminRepublishToolkitVersionData = any;
 
-export type AdminRepublishToolkitVersionError = ErrorsPartnerErrorResponse;
+export type AdminRepublishToolkitVersionError =
+  | ErrorsPartnerErrorResponse
+  | ToolkitManifestContentErrorResponse;
 
 export interface AdminRepublishToolkitVersionParams {
   /** Toolkit ID */
@@ -380,7 +439,11 @@ export interface AppManagementUpdateAppError400 {
    * Unique identifier for the error type
    * @example "invalid_request_body"
    */
-  code?: "invalid_request" | "invalid_request_body" | "validation_error";
+  code?:
+    | "invalid_request"
+    | "invalid_request_body"
+    | "validation_error"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request body"
@@ -426,7 +489,7 @@ export interface AppManagementUpdateAppStatusError400 {
    * Unique identifier for the error type
    * @example "invalid_status"
    */
-  code?: "invalid_request_body" | "invalid_status";
+  code?: "invalid_request_body" | "invalid_status" | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid status value"
@@ -450,7 +513,10 @@ export interface AppManagementUpdateWebhookFilterError400 {
    * Unique identifier for the error type
    * @example "validation_error"
    */
-  code?: "invalid_request_body" | "validation_error";
+  code?:
+    | "invalid_request_body"
+    | "validation_error"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "invalid event types: invalid.event"
@@ -654,7 +720,10 @@ export interface AutomationCreateAutomationError400 {
    * Unique identifier for the error type
    * @example "invalid_request_body"
    */
-  code?: "invalid_request_body" | "validation_error";
+  code?:
+    | "invalid_request_body"
+    | "validation_error"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request body"
@@ -695,7 +764,11 @@ export interface AutomationUpdateAutomationError400 {
    * Unique identifier for the error type
    * @example "invalid_automation_id"
    */
-  code?: "invalid_automation_id" | "invalid_request_body" | "validation_error";
+  code?:
+    | "invalid_automation_id"
+    | "invalid_request_body"
+    | "validation_error"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid automation ID format"
@@ -910,7 +983,10 @@ export interface CalendarCreateMeetingFromCalendarEventError400 {
    * Unique identifier for the error type
    * @example "invalid_calendar_event_id"
    */
-  code?: "invalid_calendar_event_id" | "invalid_request";
+  code?:
+    | "invalid_calendar_event_id"
+    | "invalid_request"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid calendar event ID format"
@@ -958,7 +1034,8 @@ export interface CalendarLinkCalendarEventError400 {
     | "invalid_request_body"
     | "calendar_event_already_linked"
     | "meeting_already_linked"
-    | "calendar_workspace_mismatch";
+    | "calendar_workspace_mismatch"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid meeting ID format"
@@ -1077,6 +1154,292 @@ export interface CalendarPartnerLinkCalendarEventRequest {
   calendar_event_id: string;
 }
 
+export interface CanvasCanvasContentResponse {
+  /**
+   * Canvas body as Markdown
+   * @example "# Q3 planning
+   *
+   * - Hiring"
+   */
+  content?: string;
+  /**
+   * Strong ETag of the body. Echo it in If-Match on PUT /content; also sent as the ETag response header.
+   * @example ""9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08""
+   */
+  etag?: string;
+  /**
+   * Unique identifier of the canvas
+   * @example "019abc12-def3-7000-8000-000000000010"
+   */
+  id?: string;
+}
+
+export interface CanvasCanvasResponse {
+  /**
+   * Markdown body; the same body /content returns. Read /content for its ETag.
+   * @example "# Q3 planning
+   *
+   * - Hiring"
+   */
+  content?: string;
+  /**
+   * ID of the user whose edit last wrote the body, if known
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  content_last_edited_by?: string;
+  /**
+   * Number of times the body has been written. Not a concurrency token; use the ETag from /content.
+   * @example 3
+   */
+  content_version?: number;
+  /** @example "2026-01-01T00:00:00Z" */
+  created_at?: string;
+  /**
+   * ID of the user who created the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  created_by_user_id?: string;
+  /**
+   * Unique identifier of the canvas
+   * @example "019abc12-def3-7000-8000-000000000010"
+   */
+  id?: string;
+  /**
+   * ID of the user who owns the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  owned_by_user_id?: string;
+  /**
+   * Caller's effective role on the canvas: EDITOR or VIEWER
+   * @example "EDITOR"
+   */
+  role?: "EDITOR" | "VIEWER";
+  /**
+   * Template the canvas was created from or last had applied, if any
+   * @example "019abc12-def3-7000-8000-000000000020"
+   */
+  template_id?: string;
+  /** @example "Q3 planning" */
+  title?: string;
+  /** @example "2026-01-02T00:00:00Z" */
+  updated_at?: string;
+  /**
+   * Access granted to every workspace member who is not an explicit collaborator: VIEWER or NOACCESS
+   * @example "NOACCESS"
+   */
+  workspace_canvas_role?: "VIEWER" | "NOACCESS";
+  /** @example "019abc12-def3-7000-8000-000000000001" */
+  workspace_id?: string;
+}
+
+export interface CanvasCanvasSummaryResponse {
+  /**
+   * Caller's access to the canvas: editor (owner or EDITOR collaborator) or viewer
+   * @example "editor"
+   */
+  access_level?: "editor" | "viewer";
+  /** @example "2026-01-01T00:00:00Z" */
+  created_at?: string;
+  /**
+   * Unique identifier of the canvas
+   * @example "019abc12-def3-7000-8000-000000000010"
+   */
+  id?: string;
+  /**
+   * Whether the authenticated user owns the canvas
+   * @example true
+   */
+  is_owner?: boolean;
+  /**
+   * Snippet of the body around the search match; only present when q was supplied and the body matched
+   * @example "...the <b>roadmap</b> for Q3..."
+   */
+  match_context?: string;
+  /**
+   * ID of the user who owns the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  owned_by_user_id?: string;
+  /** @example "Q3 planning" */
+  title?: string;
+  /** @example "2026-01-02T00:00:00Z" */
+  updated_at?: string;
+}
+
+export interface CanvasCreateCanvasRequest {
+  /**
+   * Initial body in Markdown.
+   * @maxLength 1000000
+   * @example "# Q3 planning"
+   */
+  content?: string;
+  /**
+   * Canvas title (1-255 characters)
+   * @minLength 1
+   * @maxLength 255
+   * @example "Q3 planning"
+   */
+  title: string;
+  /**
+   * Access for workspace members who are not explicit collaborators: VIEWER or NOACCESS (default NOACCESS)
+   * @example "NOACCESS"
+   */
+  workspace_canvas_role?: "VIEWER" | "NOACCESS";
+}
+
+export interface CanvasCreateCanvasResponse {
+  /**
+   * Markdown body; the same body /content returns. Read /content for its ETag.
+   * @example "# Q3 planning
+   *
+   * - Hiring"
+   */
+  content?: string;
+  /**
+   * ID of the user whose edit last wrote the body, if known
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  content_last_edited_by?: string;
+  /**
+   * Number of times the body has been written. Not a concurrency token; use the ETag from /content.
+   * @example 3
+   */
+  content_version?: number;
+  /** @example "2026-01-01T00:00:00Z" */
+  created_at?: string;
+  /**
+   * ID of the user who created the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  created_by_user_id?: string;
+  /**
+   * Strong ETag of the initial body; also sent as the ETag response header
+   * @example ""9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08""
+   */
+  etag?: string;
+  /**
+   * Unique identifier of the canvas
+   * @example "019abc12-def3-7000-8000-000000000010"
+   */
+  id?: string;
+  /**
+   * ID of the user who owns the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  owned_by_user_id?: string;
+  /**
+   * Caller's effective role on the canvas: EDITOR or VIEWER
+   * @example "EDITOR"
+   */
+  role?: "EDITOR" | "VIEWER";
+  /**
+   * Template the canvas was created from or last had applied, if any
+   * @example "019abc12-def3-7000-8000-000000000020"
+   */
+  template_id?: string;
+  /** @example "Q3 planning" */
+  title?: string;
+  /** @example "2026-01-02T00:00:00Z" */
+  updated_at?: string;
+  /**
+   * Access granted to every workspace member who is not an explicit collaborator: VIEWER or NOACCESS
+   * @example "NOACCESS"
+   */
+  workspace_canvas_role?: "VIEWER" | "NOACCESS";
+  /** @example "019abc12-def3-7000-8000-000000000001" */
+  workspace_id?: string;
+}
+
+export interface CanvasReplaceCanvasContentRequest {
+  /**
+   * Full replacement body in Markdown. Must not be empty; use DELETE to remove a canvas.
+   * @maxLength 1000000
+   * @example "# Q3 planning
+   *
+   * - Hiring
+   * - Budget"
+   */
+  content: string;
+}
+
+export interface CanvasReplaceCanvasContentResponse {
+  /**
+   * Markdown body; the same body /content returns. Read /content for its ETag.
+   * @example "# Q3 planning
+   *
+   * - Hiring"
+   */
+  content?: string;
+  /**
+   * ID of the user whose edit last wrote the body, if known
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  content_last_edited_by?: string;
+  /**
+   * Number of times the body has been written. Not a concurrency token; use the ETag from /content.
+   * @example 3
+   */
+  content_version?: number;
+  /** @example "2026-01-01T00:00:00Z" */
+  created_at?: string;
+  /**
+   * ID of the user who created the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  created_by_user_id?: string;
+  /**
+   * Strong ETag of the body as now stored, for the next PUT; also sent as the ETag response header
+   * @example ""9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08""
+   */
+  etag?: string;
+  /**
+   * Unique identifier of the canvas
+   * @example "019abc12-def3-7000-8000-000000000010"
+   */
+  id?: string;
+  /**
+   * ID of the user who owns the canvas
+   * @example "019abc12-def3-7000-8000-000000000003"
+   */
+  owned_by_user_id?: string;
+  /**
+   * Caller's effective role on the canvas: EDITOR or VIEWER
+   * @example "EDITOR"
+   */
+  role?: "EDITOR" | "VIEWER";
+  /**
+   * Template the canvas was created from or last had applied, if any
+   * @example "019abc12-def3-7000-8000-000000000020"
+   */
+  template_id?: string;
+  /** @example "Q3 planning" */
+  title?: string;
+  /** @example "2026-01-02T00:00:00Z" */
+  updated_at?: string;
+  /**
+   * Access granted to every workspace member who is not an explicit collaborator: VIEWER or NOACCESS
+   * @example "NOACCESS"
+   */
+  workspace_canvas_role?: "VIEWER" | "NOACCESS";
+  /** @example "019abc12-def3-7000-8000-000000000001" */
+  workspace_id?: string;
+}
+
+export interface CanvasUpdateCanvasRequest {
+  /**
+   * New title (1-255 characters)
+   * @minLength 1
+   * @maxLength 255
+   * @example "Q3 planning (final)"
+   */
+  title?: string;
+  /**
+   * Access for workspace members who are not explicit collaborators: VIEWER or NOACCESS
+   * @example "VIEWER"
+   */
+  workspace_canvas_role?: "VIEWER" | "NOACCESS";
+}
+
 export type CheckIdpDomainVerificationData = IdpDomainVerificationResponse;
 
 export type CheckIdpDomainVerificationError =
@@ -1090,7 +1453,9 @@ export interface CheckIdpDomainVerificationParams {
 
 export type CheckOauthConsentData = OauthOAuthConsentCheckResponse;
 
-export type CheckOauthConsentError = ErrorsErrorResponse;
+export type CheckOauthConsentError =
+  | ErrorsErrorResponse
+  | ErrorsPartnerErrorResponse;
 
 export type CompleteOauthAuthorizationData = OauthOAuthConsentResponse;
 
@@ -1216,6 +1581,12 @@ export interface CreateCalendarEventMeetingParams {
   calendarEventId: string;
 }
 
+export type CreateCanvasData = CanvasCreateCanvasResponse;
+
+export type CreateCanvasError =
+  | ErrorsPartnerErrorResponse
+  | GatingFeatureNotAvailableResponse;
+
 export type CreateIdpConfigData = IdpIdPConfigResponse;
 
 export type CreateIdpConfigError =
@@ -1276,12 +1647,6 @@ export type CreateSessionError =
 export type CreateTemplateData = TemplateTemplateResponse;
 
 export type CreateTemplateError = ErrorsPartnerErrorResponse;
-
-export type CreateWorkflowRunData = WorkflowRunPartnerWorkflowRunResponse;
-
-export type CreateWorkflowRunError =
-  | ErrorsPartnerErrorResponse
-  | GatingFeatureNotAvailableResponse;
 
 export interface CredentialCredentialHistoryEvent {
   /**
@@ -1451,7 +1816,7 @@ export interface CredentialRotateAPIKeyError400 {
    * Unique identifier for the error type
    * @example "bad_request"
    */
-  code?: "bad_request" | "rate_limit_exceeded";
+  code?: "bad_request" | "rate_limit_exceeded" | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request"
@@ -1470,7 +1835,7 @@ export interface CredentialRotateClientSecretError400 {
    * Unique identifier for the error type
    * @example "bad_request"
    */
-  code?: "bad_request" | "rate_limit_exceeded";
+  code?: "bad_request" | "rate_limit_exceeded" | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request"
@@ -1489,7 +1854,7 @@ export interface CredentialRotateWebhookSecretError400 {
    * Unique identifier for the error type
    * @example "bad_request"
    */
-  code?: "bad_request";
+  code?: "bad_request" | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request"
@@ -1527,6 +1892,20 @@ export type DeleteBacklogItemError = ErrorsPartnerErrorResponse;
 export interface DeleteBacklogItemParams {
   /**
    * Backlog item ID
+   * @format uuid
+   */
+  id: string;
+}
+
+export type DeleteCanvasData = any;
+
+export type DeleteCanvasError =
+  | ErrorsPartnerErrorResponse
+  | GatingFeatureNotAvailableResponse;
+
+export interface DeleteCanvasParams {
+  /**
+   * Canvas ID
    * @format uuid
    */
   id: string;
@@ -1652,23 +2031,131 @@ export interface ErrorsErrorResponse {
     | "unauthorized"
     | "forbidden"
     | "conflict"
+    | "content_conflict"
+    | "work_item_open"
+    | "case_run_active"
+    | "model_role_not_allowed"
+    | "range_too_large"
+    | "case_context_link_not_canvas"
+    | "case_context_link_not_case_file"
+    | "case_owner_not_removable"
+    | "case_request_evidence_invalid"
+    | "case_request_not_routable"
+    | "case_role_requires_editor"
+    | "case_role_requires_membership"
+    | "case_role_unknown"
+    | "case_route_recipient_is_caller"
+    | "case_route_recipient_is_originator"
+    | "case_route_recipient_no_access"
+    | "case_terminal"
+    | "case_email_attachment_unavailable"
+    | "case_thread_read_only"
+    | "case_thread_unavailable"
+    | "case_user_not_workspace_member"
+    | "confirmation_required"
+    | "no_mailbox_connection"
+    | "no_document_connection"
+    | "case_context_source_unavailable"
+    | "idempotency_key_mismatch"
+    | "idempotency_in_flight"
+    | "idempotency_key_invalid"
+    | "meeting_not_mutable"
+    | "meeting_is_template"
+    | "canvas_is_template"
+    | "selection_mismatch"
+    | "location_not_supported"
     | "resource_already_exists"
     | "too_many_requests"
+    | "rate_limit_exceeded"
     | "internal_server_error"
     | "toolkit_slug_collision"
     | "manifest_validation_failed"
     | "toolkit_requires_annual"
-    | "product_has_no_purchasable_plans";
+    | "product_has_no_purchasable_plans"
+    | "client_refresh_required"
+    | "case_workflow_not_ga"
+    | "case_workflow_requires_start"
+    | "workflow_not_offered"
+    | "invalid_item_ref"
+    | "worker_paused"
+    | "item_in_progress"
+    | "item_not_assigned_to_you"
+    | "no_salesforce_connection"
+    | "worker_start_disabled"
+    | "service_unavailable"
+    | "case_publications_disabled"
+    | "publications_unavailable"
+    | "web_artifact_rejected"
+    | "web_artifact_not_found"
+    | "companion_pdf_missing"
+    | "personal_data_check_blocked"
+    | "preview_required"
+    | "invalid_expiry"
+    | "publication_candidate_expired"
+    | "publication_capacity_reached"
+    | "named_contact_exists"
+    | "named_contact_capacity_reached"
+    | "card_not_yours"
+    | "card_not_found"
+    | "request_pending"
+    | "user_in_control"
+    | "browser_stopped"
+    | "card_owned"
+    | "card_open_elsewhere"
+    | "card_busy"
+    | "card_changed"
+    | "control_conflict"
+    | "card_ended"
+    | "card_expired"
+    | "use_saved_login"
+    | "off_card_domain"
+    | "signing_in"
+    | "too_many_redirect_domains"
+    | "browser_unavailable"
+    | "site_blocked";
+  /**
+   * User who wrote the current version: null when the row records no
+   * editor, omitted unless current_updated_at is present.
+   */
+  current_last_edited_by?: string | null;
+  /**
+   * Channel the current version was written through: browser (web or
+   * desktop client), mcp (an agent, acting for current_last_edited_by) or
+   * api (an external API caller). Omitted when the head records none.
+   * @example "mcp"
+   */
+  current_last_edited_via?: "browser" | "mcp" | "api";
+  /**
+   * When the current version was written; accompanies a content_conflict
+   * whose head could be read.
+   */
+  current_updated_at?: string;
+  /** Current version of content when a guarded write conflicts */
+  current_version?: number;
+  /** Bulk-write item that aborted the request */
+  item_id?: string;
   /**
    * User-friendly description of what went wrong
    * @example "The requested resource could not be found"
    */
   message?: string;
   /**
+   * Lowest accepted client build; set only with code "client_refresh_required"
+   * @example "v1.87.0"
+   */
+  min_client_build?: string;
+  /**
    * Request identifier to correlate errors with logs
    * @example "abc123xyz"
    */
   request_id?: string;
+  status?: string;
+  /**
+   * Surface / Status describe a lifecycle-gate rejection: they accompany
+   * code "meeting_not_mutable" (spec §4.3 / §5.2 envelope) and are omitted
+   * for every other error code.
+   */
+  surface?: string;
 }
 
 /** Error response for workspace conflict (409). Includes the user's current workspace_id. */
@@ -1841,6 +2328,30 @@ export interface GetCalendarEventParams {
    * @example ""123e4567-e89b-12d3-a456-426614174006""
    */
   calendarEventId: string;
+}
+
+export type GetCanvasContentData = CanvasCanvasContentResponse;
+
+export type GetCanvasContentError = ErrorsPartnerErrorResponse;
+
+export interface GetCanvasContentParams {
+  /**
+   * Canvas ID
+   * @format uuid
+   */
+  id: string;
+}
+
+export type GetCanvasData = CanvasCanvasResponse;
+
+export type GetCanvasError = ErrorsPartnerErrorResponse;
+
+export interface GetCanvasParams {
+  /**
+   * Canvas ID
+   * @format uuid
+   */
+  id: string;
 }
 
 export type GetConnectionData = ConnectionUserConnectionResponse;
@@ -2052,24 +2563,6 @@ export interface GetWebhookDeliveryParams {
   deliveryId: string;
 }
 
-export type GetWorkflowRunData = WorkflowRunPartnerWorkflowRunResponse;
-
-export type GetWorkflowRunError = ErrorsPartnerErrorResponse;
-
-export interface GetWorkflowRunParams {
-  /** Workflow Run ID */
-  id: string;
-}
-
-export type GetWorkflowTemplateData = WorkflowPartnerWorkflowTemplateResponse;
-
-export type GetWorkflowTemplateError = ErrorsPartnerErrorResponse;
-
-export interface GetWorkflowTemplateParams {
-  /** Workflow Template ID */
-  id: string;
-}
-
 /** Bad request error for creating IdP configuration */
 export interface IdpCreateIdPConfigError400 {
   /**
@@ -2087,7 +2580,8 @@ export interface IdpCreateIdPConfigError400 {
     | "invalid_domain"
     | "strict_mode_requires_domains"
     | "discovery_fetch_failed"
-    | "idp_config_exists";
+    | "idp_config_exists"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request body"
@@ -2295,7 +2789,8 @@ export interface IdpUpdateIdPConfigError400 {
     | "domain_not_verified"
     | "invalid_domain"
     | "strict_mode_requires_domains"
-    | "discovery_fetch_failed";
+    | "discovery_fetch_failed"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid request body"
@@ -2605,6 +3100,25 @@ export interface ListCalendarEventsParams {
   start_date?: string;
 }
 
+export type ListCanvasesData = SharedListResponseCanvasCanvasSummaryResponse;
+
+export type ListCanvasesError = ErrorsPartnerErrorResponse;
+
+export interface ListCanvasesParams {
+  /**
+   * Maximum items per page (1-100)
+   * @default 20
+   */
+  limit?: number;
+  /**
+   * Number of items to skip
+   * @default 0
+   */
+  offset?: number;
+  /** Search query over title and body (max 500 characters) */
+  q?: string;
+}
+
 export type ListConnectionsData =
   SharedListResponseConnectionUserConnectionResponse;
 
@@ -2656,7 +3170,7 @@ export type ListInstalledToolkitsError = ErrorsPartnerErrorResponse;
 
 export interface ListInstalledToolkitsParams {
   /**
-   * Workspace ID
+   * Workspace ID (must be the authenticated user's workspace)
    * @format uuid
    */
   workspaceId: string;
@@ -2903,56 +3417,16 @@ export interface ListWebhookDeliveriesParams {
   limit?: number;
   /** Number of results to skip (default 0) */
   offset?: number;
-  /** Filter by delivery status (pending, delivered, failed, abandoned) */
-  status?: string;
-}
-
-export type ListWorkflowRunsData =
-  SharedListResponseWorkflowRunPartnerWorkflowRunResponse;
-
-export type ListWorkflowRunsError = ErrorsPartnerErrorResponse;
-
-export interface ListWorkflowRunsParams {
-  /**
-   * Limit
-   * @default 25
-   */
-  limit?: number;
-  /**
-   * Offset
-   * @default 0
-   */
-  offset?: number;
-  /** Filter by originating object type */
-  originating_type?: "meeting" | "canvas";
-  /** Filter by run status */
+  /** Filter by delivery status */
   status?:
     | "pending"
-    | "active"
-    | "completed"
+    | "processing"
+    | "parked"
+    | "delivered"
     | "failed"
-    | "cancelled"
-    | "frozen";
-  /** Filter by workflow template ID */
-  workflow_template_id?: string;
-}
-
-export type ListWorkflowTemplatesData =
-  SharedListResponseWorkflowPartnerWorkflowTemplateSummary;
-
-export type ListWorkflowTemplatesError = ErrorsPartnerErrorResponse;
-
-export interface ListWorkflowTemplatesParams {
-  /**
-   * Limit
-   * @default 50
-   */
-  limit?: number;
-  /**
-   * Offset
-   * @default 0
-   */
-  offset?: number;
+    | "abandoned"
+    | "expired"
+    | "filtered";
 }
 
 export interface MeetingAddParticipantRequest {
@@ -3014,7 +3488,8 @@ export interface MeetingCreateMeetingError400 {
     | "invalid_start_time"
     | "invalid_end_time"
     | "invalid_time_range"
-    | "invalid_start_date";
+    | "invalid_start_date"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid start time format"
@@ -3271,7 +3746,9 @@ export interface MeetingTemplatePartnerMeetingTemplateDetailResponse {
    */
   agenda_item_count?: number;
   /**
-   * Whether the current user can edit this template
+   * Whether the current user can edit this template. Always false for inactive
+   * templates and for protected templates (Contio's, another partner's, or
+   * installed from such a toolkit), which must be duplicated to customize.
    * @example true
    */
   can_edit?: boolean;
@@ -3446,7 +3923,8 @@ export interface MeetingUpdateMeetingError400 {
     | "invalid_request"
     | "invalid_start_time"
     | "invalid_end_time"
-    | "invalid_time_range";
+    | "invalid_time_range"
+    | "idempotency_key_invalid";
   /**
    * User-friendly description of what went wrong
    * @example "Invalid meeting ID format"
@@ -3562,8 +4040,17 @@ export interface OauthOAuthConsentCheckRequest {
   code_challenge?: string;
   /** @example "S256" */
   code_challenge_method?: string;
-  /** @example "user@example.com" */
-  email: string;
+  /**
+   * Email is ignored; the user is always taken from login_txn. Deprecated: removed in v2.
+   * @example "user@example.com"
+   */
+  email?: string;
+  /**
+   * LoginTxn is the single-use login_txn returned by /auth/verify. The user is taken
+   * from it and email is ignored. It is read here, not spent.
+   * @example "Zm9vYmFyYmF6..."
+   */
+  login_txn: string;
   /** @example "https://partner.example.com/callback" */
   redirect_uri?: string;
   /** @example "code" */
@@ -3592,10 +4079,22 @@ export interface OauthOAuthConsentRequest {
   code_challenge?: string;
   /** @example "S256" */
   code_challenge_method?: string;
-  /** @example true */
+  /**
+   * Consent is true when the user granted access and false when the user denied it.
+   * @example true
+   */
   consent: boolean;
-  /** @example "user@example.com" */
-  email: string;
+  /**
+   * Email is ignored; the user is always taken from login_txn. Deprecated: removed in v2.
+   * @example "user@example.com"
+   */
+  email?: string;
+  /**
+   * LoginTxn is the single-use login_txn returned by /auth/verify. The user is taken
+   * from it and email is ignored. It is spent by this call, including on deny.
+   * @example "Zm9vYmFyYmF6..."
+   */
+  login_txn: string;
   /** @example "https://partner.example.com/callback" */
   redirect_uri: string;
   /** @example "code" */
@@ -3642,18 +4141,17 @@ export interface OauthPartnerAuthInitiateResponse {
 }
 
 export interface OauthPartnerAuthResponse {
-  /** @example "eyJraWQiOiJrZXkxIiwiYWxnIjoiUlMyNTYifQ..." */
-  access_token?: string;
-  /** @example 3600 */
-  expires_in?: number;
-  /** @example "eyJraWQiOiJrZXkxIiwiYWxnIjoiUlMyNTYifQ..." */
-  id_token?: string;
+  /**
+   * LoginTxn is a single-use login transaction, valid for 30 minutes, to send as
+   * login_txn on /oauth2/check-consent and /oauth2/authorize. It is a bearer
+   * credential: keep it out of URLs and logs.
+   * @example "Zm9vYmFyYmF6..."
+   */
+  login_txn?: string;
   /** @example "Authentication successful" */
   message?: string;
   /** @example "https://app.example.com/dashboard" */
   redirect?: string;
-  /** @example "eyJjdHkiOiJKV1QiLCJlbmMiOiJBMjU2R0NNIn0..." */
-  refresh_token?: string;
   /** @example true */
   success?: boolean;
 }
@@ -3830,6 +4328,23 @@ export interface ProfileUserProfileResponse {
   workspace_role?: string;
 }
 
+export type RemoveMeetingParticipantByEmailData = any;
+
+export type RemoveMeetingParticipantByEmailError = ErrorsPartnerErrorResponse;
+
+export interface RemoveMeetingParticipantByEmailParams {
+  /**
+   * Participant email
+   * @format email
+   */
+  email: string;
+  /**
+   * Meeting ID
+   * @format uuid
+   */
+  id: string;
+}
+
 export type RemoveMeetingParticipantData = any;
 
 export type RemoveMeetingParticipantError = ErrorsPartnerErrorResponse;
@@ -3879,6 +4394,20 @@ export type ReplaceAutomationError =
 export interface ReplaceAutomationParams {
   /** Automation ID */
   automationId: string;
+}
+
+export type ReplaceCanvasContentData = CanvasReplaceCanvasContentResponse;
+
+export type ReplaceCanvasContentError =
+  | ErrorsPartnerErrorResponse
+  | GatingFeatureNotAvailableResponse;
+
+export interface ReplaceCanvasContentParams {
+  /**
+   * Canvas ID
+   * @format uuid
+   */
+  id: string;
 }
 
 export type ReplaceIdpConfigData = IdpIdPConfigResponse;
@@ -3937,7 +4466,9 @@ export interface RevokeConnectionParams {
 
 export type RevokeOauthTokenData = any;
 
-export type RevokeOauthTokenError = ErrorsErrorResponse;
+export type RevokeOauthTokenError =
+  | ErrorsErrorResponse
+  | ErrorsPartnerErrorResponse;
 
 export interface RevokeOauthTokenPayload {
   /** Token to revoke */
@@ -4423,6 +4954,26 @@ export interface SharedListResponseCalendarPartnerCalendarEventResponse {
   total?: number;
 }
 
+export interface SharedListResponseCanvasCanvasSummaryResponse {
+  /** Array of items for the current page */
+  items?: CanvasCanvasSummaryResponse[];
+  /**
+   * Maximum number of items per page
+   * @example 50
+   */
+  limit?: number;
+  /**
+   * Number of items skipped from the beginning
+   * @example 0
+   */
+  offset?: number;
+  /**
+   * Total number of items across all pages
+   * @example 100
+   */
+  total?: number;
+}
+
 export interface SharedListResponseConnectionUserConnectionResponse {
   /** Array of items for the current page */
   items?: ConnectionUserConnectionResponse[];
@@ -4703,46 +5254,6 @@ export interface SharedListResponseToolkitToolkitWithInstallationResponse {
   total?: number;
 }
 
-export interface SharedListResponseWorkflowPartnerWorkflowTemplateSummary {
-  /** Array of items for the current page */
-  items?: WorkflowPartnerWorkflowTemplateSummary[];
-  /**
-   * Maximum number of items per page
-   * @example 50
-   */
-  limit?: number;
-  /**
-   * Number of items skipped from the beginning
-   * @example 0
-   */
-  offset?: number;
-  /**
-   * Total number of items across all pages
-   * @example 100
-   */
-  total?: number;
-}
-
-export interface SharedListResponseWorkflowRunPartnerWorkflowRunResponse {
-  /** Array of items for the current page */
-  items?: WorkflowRunPartnerWorkflowRunResponse[];
-  /**
-   * Maximum number of items per page
-   * @example 50
-   */
-  limit?: number;
-  /**
-   * Number of items skipped from the beginning
-   * @example 0
-   */
-  offset?: number;
-  /**
-   * Total number of items across all pages
-   * @example 100
-   */
-  total?: number;
-}
-
 export interface SharedNextStepResponse {
   /** Action buttons associated with this next step */
   action_buttons?: SharedActionButtonResponse[];
@@ -4894,11 +5405,6 @@ export interface SharedPartnerMeetingResponse {
    * @example "…ship the **xerographic** sidebar redesign…"
    */
   match_context?: string;
-  /**
-   * ID of the meeting to redirect to if this meeting was merged
-   * @example "123e4567-e89b-12d3-a456-426614174007"
-   */
-  redirect_to_meeting_id?: string;
   /**
    * Scheduled start time in RFC3339 format
    * @example "2023-01-01T10:00:00-07:00"
@@ -5457,6 +5963,29 @@ export interface ToolkitManifestAgendaItemSpec {
    * @example "Pipeline Review"
    */
   title: string;
+}
+
+/** Error response for rejected canvas template content (422). Includes one entry per violation. */
+export interface ToolkitManifestContentErrorResponse {
+  /**
+   * Unique identifier for the error type, useful for programmatic error handling
+   * @example "toolkit_manifest_content_unsupported"
+   */
+  code?: string;
+  /**
+   * User-friendly description of what went wrong
+   * @example "toolkit manifest content is not supported: canvas template content must stay within the canvas Markdown subset (no images, attachment references or raw HTML): canvas template "kickoff": line 3: image source must be rome-att://<canvasId>/<attachmentId> (unsupported_image_source)"
+   */
+  error?: string;
+  /** Deprecated: use error. Set on the idempotency_key_reuse 422, which shares this status. */
+  message?: string;
+  /**
+   * Request identifier to correlate errors with logs
+   * @example "abc123xyz"
+   */
+  request_id?: string;
+  /** One entry per rejected canvas template field, at most 50; set only on content rejections */
+  violations?: ToolkitManifestValidationErrorResponse[];
 }
 
 export interface ToolkitManifestNextStep {
@@ -6061,7 +6590,7 @@ export interface UninstallToolkitParams {
    */
   toolkitId: string;
   /**
-   * Workspace ID
+   * Workspace ID (must be the authenticated user's workspace)
    * @format uuid
    */
   workspaceId: string;
@@ -6114,6 +6643,20 @@ export type UpdateBacklogItemError = ErrorsPartnerErrorResponse;
 export interface UpdateBacklogItemParams {
   /**
    * Backlog item ID
+   * @format uuid
+   */
+  id: string;
+}
+
+export type UpdateCanvasData = CanvasCanvasResponse;
+
+export type UpdateCanvasError =
+  | ErrorsPartnerErrorResponse
+  | GatingFeatureNotAvailableResponse;
+
+export interface UpdateCanvasParams {
+  /**
+   * Canvas ID
    * @format uuid
    */
   id: string;
@@ -6306,186 +6849,4 @@ export interface WebhookWebhookRetryResponse {
    * @example true
    */
   retry_scheduled?: boolean;
-}
-
-export interface WorkflowPartnerWorkflowTemplateResponse {
-  /**
-   * CreatedAt is the timestamp at which the template was created.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  created_at?: string;
-  /**
-   * Description is an optional human-readable description.
-   * @example "Runs after the meeting ends"
-   */
-  description?: string;
-  /**
-   * ID is the workflow template's unique identifier.
-   * @example "123e4567-e89b-12d3-a456-426614174000"
-   */
-  id?: string;
-  /**
-   * IsActive indicates whether the template is active and eligible to be run.
-   * @example true
-   */
-  is_active?: boolean;
-  /**
-   * Name is the human-readable template name.
-   * @example "Post-meeting Follow-up"
-   */
-  name?: string;
-  /** Spec is the workflow DAG specification as a JSON object. */
-  spec?: object;
-  /**
-   * UpdatedAt is the timestamp at which the template was last updated.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  updated_at?: string;
-  /**
-   * WorkspaceID is the workspace that owns the template row.
-   * @example "123e4567-e89b-12d3-a456-426614174001"
-   */
-  workspace_id?: string;
-}
-
-export interface WorkflowPartnerWorkflowTemplateSummary {
-  /**
-   * CreatedAt is the timestamp at which the template was created.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  created_at?: string;
-  /**
-   * Description is an optional human-readable description.
-   * @example "Runs after the meeting ends"
-   */
-  description?: string;
-  /**
-   * ID is the workflow template's unique identifier.
-   * @example "123e4567-e89b-12d3-a456-426614174000"
-   */
-  id?: string;
-  /**
-   * IsActive indicates whether the template is active and eligible to be run.
-   * @example true
-   */
-  is_active?: boolean;
-  /**
-   * Name is the human-readable template name.
-   * @example "Post-meeting Follow-up"
-   */
-  name?: string;
-  /**
-   * UpdatedAt is the timestamp at which the template was last updated.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  updated_at?: string;
-  /**
-   * WorkspaceID is the workspace that owns the template row.
-   * @example "123e4567-e89b-12d3-a456-426614174001"
-   */
-  workspace_id?: string;
-}
-
-export interface WorkflowRunPartnerCreateWorkflowRunRequest {
-  /**
-   * OriginatingID is the ID of the originating object (required).
-   * @example "123e4567-e89b-12d3-a456-426614174002"
-   */
-  originating_id: string;
-  /**
-   * OriginatingType is the kind of object that triggered the run. Accepted values: "meeting", "canvas".
-   * @example "meeting"
-   */
-  originating_type: "meeting" | "canvas";
-  /**
-   * WorkflowTemplateID is the ID of the workflow template to run (required).
-   * @example "123e4567-e89b-12d3-a456-426614174001"
-   */
-  workflow_template_id: string;
-}
-
-export interface WorkflowRunPartnerWorkflowRunResponse {
-  /**
-   * CompletedAt is the timestamp at which the run finished.
-   * @example "2024-01-01T00:05:00Z"
-   */
-  completed_at?: string;
-  /** ContextJSON is the assembled context snapshot for the run as a JSON object. */
-  context_json?: object;
-  /**
-   * CreatedAt is the timestamp at which the run was created.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  created_at?: string;
-  /**
-   * CurrentStepIDs is the list of step IDs currently eligible to run.
-   * @example ["step-1"]
-   */
-  current_step_ids?: string[];
-  /**
-   * ID is the workflow run's unique identifier.
-   * @example "123e4567-e89b-12d3-a456-426614174000"
-   */
-  id?: string;
-  /**
-   * Name is the optional display name of the run.
-   * @example "Post-meeting follow-up"
-   */
-  name?: string;
-  /**
-   * OriginatingID is the ID of the originating object.
-   * @example "123e4567-e89b-12d3-a456-426614174003"
-   */
-  originating_id?: string;
-  /**
-   * OriginatingType is the kind of object that triggered the run.
-   * @example "meeting"
-   */
-  originating_type?: "meeting" | "canvas";
-  /**
-   * OwnerUserID is the user whose context owns the run.
-   * @example "123e4567-e89b-12d3-a456-426614174005"
-   */
-  owner_user_id?: string;
-  /**
-   * StartedAt is the timestamp at which run execution began.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  started_at?: string;
-  /**
-   * Status is the current run status.
-   * @example "pending"
-   */
-  status?:
-    | "pending"
-    | "active"
-    | "completed"
-    | "failed"
-    | "cancelled"
-    | "frozen";
-  /**
-   * TriggerType indicates how the run was triggered.
-   * @example "manual"
-   */
-  trigger_type?: "manual" | "autopilot";
-  /**
-   * TriggeredBy is the ID of the user who triggered a manual run, if applicable.
-   * @example "123e4567-e89b-12d3-a456-426614174004"
-   */
-  triggered_by?: string;
-  /**
-   * UpdatedAt is the timestamp at which the run was last updated.
-   * @example "2024-01-01T00:00:00Z"
-   */
-  updated_at?: string;
-  /**
-   * WorkflowTemplateID is the template that produced this run.
-   * @example "123e4567-e89b-12d3-a456-426614174001"
-   */
-  workflow_template_id?: string;
-  /**
-   * WorkspaceID is the workspace that owns the run.
-   * @example "123e4567-e89b-12d3-a456-426614174002"
-   */
-  workspace_id?: string;
 }
