@@ -20,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     create and update requests also gain `assigned_to_user_id`.
   - OAuth consent request types take `login_txn` instead of requiring `email`,
     and `PartnerAuthResponse` no longer includes token fields.
+- Added `'delegated'` to `ActionItemStatus` (used by `ActionItem.status`) for
+  action items assigned to someone outside the workspace, and introduced
+  `WritableActionItemStatus` for `CreateActionItemRequest.status` and
+  `UpdateActionItemRequest.status` so passing `'delegated'` or an unnarrowed
+  `ActionItem['status']` in create/update requests is a compile-time error.
+  Note: exhaustive `switch` statements over `ActionItem.status` now require a
+  `'delegated'` case.
+- Added optional assignment fields to the hand-written action item models:
+  `assigned_to_email` and `assigned_to_name` on `ActionItem`, and
+  `assigned_to_user_id`, `assigned_to_email`, and `assigned_to_name` on
+  `CreateActionItemRequest` and `UpdateActionItemRequest`.
 - Bumped `SDK_VERSION` in `src/client/base.ts` to `1.15.0`.
 - Bumped `package.json` version to `1.15.0`.
 
