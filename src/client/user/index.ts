@@ -884,8 +884,11 @@ export class PartnerUserClient extends BaseClient {
    * @param data.meeting_id - Meeting ID to associate with (required)
    * @param data.title - Action item title (required)
    * @param data.description - Optional detailed description
-   * @param data.status - Optional initial status
+   * @param data.status - Optional initial writable status (`'delegated'` is response-only)
    * @param data.due_date - Optional due date (ISO 8601)
+   * @param data.assigned_to_user_id - Optional workspace member ID to assign (mutually exclusive with `assigned_to_email`)
+   * @param data.assigned_to_email - Optional assignee email (non-member email creates a `'delegated'` item)
+   * @param data.assigned_to_name - Optional display name for an external assignee (requires `assigned_to_email`)
    * @param data.partner_context - Optional partner-specific metadata
    * @param options - Optional request options
    * @returns The newly created action item
