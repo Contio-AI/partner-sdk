@@ -12,7 +12,12 @@ import { PartnerAdminClient } from './client/admin';
 
 // Export authentication clients
 export { OAuthClient } from './auth/oauth';
-export type { AuthorizationUrlOptions, ExchangeCodeOptions } from './auth/oauth';
+export type {
+  AuthorizationUrlOptions,
+  ExchangeCodeOptions,
+  CheckConsentOptions,
+  CheckConsentResult,
+} from './auth/oauth';
 export { generatePKCE, computeCodeChallenge, PKCE_METHOD_S256 } from './auth/pkce';
 export type { PKCEPair } from './auth/pkce';
 export { ApiKeyClient } from './auth/apiKey';

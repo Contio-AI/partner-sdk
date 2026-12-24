@@ -6,6 +6,31 @@ Versions prior to v1.3.0 were maintained in a private repository (history unavil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-23
+
+### Changed
+
+- **Breaking:** Updated `OAuthClient.checkConsent()` to match the Partner API
+  v1.17.0 `POST /oauth2/check-consent` contract:
+  - Signature changed from `checkConsent(email: string)` to
+    `checkConsent(loginTxn: string, options?: CheckConsentOptions)`. Because
+    the first parameter remains a `string`, existing callers passing an email
+    address still compile and will fail with HTTP 401 at runtime — pass the
+    `login_txn` returned by `/auth/verify` instead.
+  - Request body now sends `login_txn`, `redirect_uri` (defaulting to
+    `config.redirectUri`), and `scopes` as a `string[]` (replacing the legacy
+    `email` and space-separated `scope` string), plus optional OAuth/PKCE
+    fields (`response_type`, `state`, `code_challenge`,
+    `code_challenge_method`).
+  - Response now maps the API's snake_case payload (`has_consent`,
+    `requires_consent`, `session_valid`, optional `redirect_url`) to
+    `CheckConsentResult` (`hasConsent`, `requiresConsent`, `sessionValid`,
+    optional `redirectUrl`).
+- Exported `CheckConsentOptions` and `CheckConsentResult` types from
+  `@contio/partner-sdk` and `@contio/partner-sdk/auth`.
+- Bumped `SDK_VERSION` in `src/client/base.ts` to `1.16.0`.
+- Bumped `package.json` version to `1.16.0`.
+
 ## [1.15.0] - 2026-12-23
 
 ### Changed
