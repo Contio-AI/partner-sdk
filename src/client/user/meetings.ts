@@ -101,14 +101,7 @@ export async function getMeeting(
   meetingId: string,
   options?: RequestOptions,
 ): Promise<Meeting> {
-  const response = await http.get<Meeting>(`/meetings/${meetingId}`, undefined, options);
-
-  // Handle smart redirect (CON-1640)
-  if (response.redirect_to_meeting_id) {
-    return http.get<Meeting>(`/meetings/${response.redirect_to_meeting_id}`, undefined, options);
-  }
-
-  return response;
+  return http.get<Meeting>(`/meetings/${meetingId}`, undefined, options);
 }
 
 export async function createMeeting(

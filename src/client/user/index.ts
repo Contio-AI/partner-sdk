@@ -264,10 +264,6 @@ export class PartnerUserClient extends BaseClient {
   /**
    * Get a specific meeting by ID.
    *
-   * Automatically follows smart-redirect references (CON-1640) — if the
-   * meeting has been merged or moved, the response from the canonical meeting
-   * is returned transparently.
-   *
    * @param meetingId - The unique meeting ID (UUID format)
    * @param options - Optional request options
    * @returns The meeting with full details

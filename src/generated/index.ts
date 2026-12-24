@@ -161,8 +161,6 @@ import type {
   SharedListResponseToolkitPartnerToolkitResponse,
   SharedListResponseToolkitToolkitResponse,
   SharedListResponseToolkitToolkitWithInstallationResponse,
-  SharedListResponseWorkflowPartnerWorkflowTemplateSummary,
-  SharedListResponseWorkflowRunPartnerWorkflowRunResponse,
   ToolkitPartnerToolkitResponse,
   ToolkitToolkitResponse,
 } from './api-types';
@@ -191,8 +189,6 @@ export type RomeApiControllersExternalPartnerAdminSharedListResponseConnectionUs
 export type RomeApiControllersExternalPartnerAdminSharedListResponseTemplateTemplateNextStepResponse = SharedListResponseTemplateTemplateNextStepResponse;
 /** @deprecated Use SharedListResponseTemplateTemplateResponse - kept for backwards compatibility */
 export type RomeApiControllersExternalPartnerAdminSharedListResponseTemplateTemplateResponse = SharedListResponseTemplateTemplateResponse;
-/** @deprecated Use SharedListResponseWorkflowPartnerWorkflowTemplateSummary - kept for backwards compatibility */
-export type RomeApiControllersExternalPartnerAdminSharedListResponseWorkflowPartnerWorkflowTemplateSummary = SharedListResponseWorkflowPartnerWorkflowTemplateSummary;
 /** @deprecated Use SharedListResponseActionItemPartnerActionItemResponse - kept for backwards compatibility */
 export type RomeApiControllersExternalPartnerUserSharedListResponseActionItemPartnerActionItemResponse = SharedListResponseActionItemPartnerActionItemResponse;
 /** @deprecated Use SharedListResponseBacklogItemPartnerBacklogItemResponse - kept for backwards compatibility */
@@ -217,8 +213,6 @@ export type RomeApiControllersExternalPartnerUserSharedListResponseSharedNextSte
 export type RomeApiControllersExternalPartnerUserSharedListResponseSharedPartnerMeetingResponse = SharedListResponseSharedPartnerMeetingResponse;
 /** @deprecated Use SharedListResponseToolkitToolkitWithInstallationResponse - kept for backwards compatibility */
 export type RomeApiControllersExternalPartnerUserSharedListResponseToolkitToolkitWithInstallationResponse = SharedListResponseToolkitToolkitWithInstallationResponse;
-/** @deprecated Use SharedListResponseWorkflowRunPartnerWorkflowRunResponse - kept for backwards compatibility */
-export type RomeApiControllersExternalPartnerUserSharedListResponseWorkflowRunPartnerWorkflowRunResponse = SharedListResponseWorkflowRunPartnerWorkflowRunResponse;
 /** @deprecated Use SharedListResponseToolkitToolkitResponse - kept for backwards compatibility */
 export type RomeApiControllersExternalPartnerUserSharedListResponseRomeApiControllersExternalPartnerAdminToolkitToolkitResponse = SharedListResponseToolkitToolkitResponse;
 /** @deprecated Use SharedListResponseToolkitPartnerToolkitResponse - kept for backwards compatibility */

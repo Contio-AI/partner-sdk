@@ -6,6 +6,34 @@ Versions prior to v1.3.0 were maintained in a private repository (history unavil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-23
+
+### Changed
+
+- Synchronized `specs/api/partner-openapi.json` and
+  `src/generated/api-types.ts` from Partner API v1.12.0 to **v1.17.0**. Only
+  the generated types change; no client methods are added. Notable differences:
+  - Added canvas types (`CanvasCanvasResponse`, `CanvasCreateCanvasRequest`, …),
+    `RemoveMeetingParticipantByEmail*` types and
+    `ToolkitManifestContentErrorResponse`.
+  - Action item types gain `assigned_to_name` and `assigned_to_email`; the
+    create and update requests also gain `assigned_to_user_id`.
+  - OAuth consent request types take `login_txn` instead of requiring `email`,
+    and `PartnerAuthResponse` no longer includes token fields.
+- Bumped `SDK_VERSION` in `src/client/base.ts` to `1.15.0`.
+- Bumped `package.json` version to `1.15.0`.
+
+### Removed
+
+- Unused optional field `redirect_to_meeting_id` from the `Meeting` model, and
+  the code in `getMeeting()` that followed it. The Partner API no longer sends
+  this field, so `getMeeting()` now always makes a single request.
+- Generated types for the workflow template and workflow run endpoints, which
+  are no longer in the Partner API spec, and the two deprecated aliases that
+  pointed at them:
+  - `RomeApiControllersExternalPartnerAdminSharedListResponseWorkflowPartnerWorkflowTemplateSummary`
+  - `RomeApiControllersExternalPartnerUserSharedListResponseWorkflowRunPartnerWorkflowRunResponse`
+
 ## [1.14.0] - 2026-12-08
 
 ### Added
