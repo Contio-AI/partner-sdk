@@ -718,6 +718,22 @@ describe('OAuthClient', () => {
       });
     });
 
+    it('should fall back to default scopes when config.scope is empty', async () => {
+      const emptyScopeClient = new OAuthClient({
+        ...defaultConfig,
+        scope: [],
+      });
+      const emptyScopeMock = new MockAdapter((emptyScopeClient as any).axiosInstance);
+      emptyScopeMock.onPost('https://auth.contio.ai/oauth2/check-consent').reply((config) => {
+        const body = JSON.parse(config.data);
+        expect(body.scopes).toEqual(['openid', 'profile', 'meetings:read', 'meetings:write']);
+        return [200, mockResponse];
+      });
+
+      await emptyScopeClient.checkConsent(loginTxn);
+      emptyScopeMock.restore();
+    });
+
     it('should use Basic Auth with client credentials', async () => {
       mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply((config) => {
         const expectedAuth = Buffer.from('test-client-id:test-client-secret').toString('base64');

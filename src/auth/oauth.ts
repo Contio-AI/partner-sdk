@@ -528,11 +528,15 @@ export class OAuthClient {
       // Use Basic Auth for client authentication
       const auth = Buffer.from(`${this.config.clientId}:${this.config.clientSecret}`).toString('base64');
 
+      const configuredScopes = this.config.scope?.length
+        ? this.config.scope
+        : ['openid', 'profile', 'meetings:read', 'meetings:write'];
+
       const payload: OauthOAuthConsentCheckRequest = {
         client_id: this.config.clientId,
         login_txn: loginTxn,
         redirect_uri: options?.redirectUri ?? this.config.redirectUri,
-        scopes: options?.scopes ?? this.config.scope ?? ['openid', 'profile', 'meetings:read', 'meetings:write'],
+        scopes: options?.scopes?.length ? options.scopes : configuredScopes,
         ...(options?.responseType && { response_type: options.responseType }),
         ...(options?.state && { state: options.state }),
         ...(options?.codeChallenge && {
