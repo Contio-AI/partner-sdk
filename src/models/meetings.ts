@@ -76,3 +76,8 @@ export interface MeetingListResponse {
   limit: number;
   offset: number;
 }
+
+export interface ExportMeetingTranscriptParams {
+  /** Output format for the exported transcript. */
+  format?: 'srt';
+}

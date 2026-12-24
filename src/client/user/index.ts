@@ -66,11 +66,6 @@ import {
   TriggerActionButtonResponse,
   NextStepResult,
   ExportMeetingTranscriptParams,
-  // Workflow run-related imports
-  WorkflowRun,
-  WorkflowRunListParams,
-  WorkflowRunListResponse,
-  CreateWorkflowRunRequest,
   // Backlog item-related imports
   BacklogItem,
   BacklogItemListParams,
@@ -102,7 +97,6 @@ import * as profile from './profile';
 import * as chat from './chat';
 import * as userToolkits from './toolkits';
 import * as userTemplates from './templates';
-import * as workflowRuns from './workflowRuns';
 import * as backlogItems from './backlogItems';
 import * as attachments from './attachments';
 import * as transcriptImports from './transcriptImports';
@@ -1515,55 +1509,6 @@ export class PartnerUserClient extends BaseClient {
     options?: RequestOptions,
   ): Promise<userTemplates.UserMeetingTemplate> {
     return userTemplates.getMeetingTemplate(this.http, templateId, options);
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // Workflow Run endpoints
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  /**
-   * List workflow runs in the authenticated user's workspace.
-   *
-   * @param params - Optional filter and pagination parameters
-   * @param options - Request options
-   * @returns Paginated list of workflow runs
-   * @throws {ContioAPIError} If the request fails
-   */
-  async listWorkflowRuns(
-    params?: WorkflowRunListParams,
-    options?: RequestOptions,
-  ): Promise<WorkflowRunListResponse> {
-    return workflowRuns.listWorkflowRuns(this.http, params, options);
-  }
-
-  /**
-   * Trigger a new manual workflow run.
-   *
-   * @param data - The workflow run creation request
-   * @param options - Request options
-   * @returns The created workflow run
-   * @throws {ContioAPIError} If validation fails or the template is not found
-   */
-  async createWorkflowRun(
-    data: CreateWorkflowRunRequest,
-    options?: RequestOptions,
-  ): Promise<WorkflowRun> {
-    return workflowRuns.createWorkflowRun(this.http, data, options);
-  }
-
-  /**
-   * Get a workflow run by ID.
-   *
-   * @param workflowRunId - The unique workflow run ID
-   * @param options - Request options
-   * @returns The workflow run with full details
-   * @throws {ContioAPIError} If the workflow run is not found
-   */
-  async getWorkflowRun(
-    workflowRunId: string,
-    options?: RequestOptions,
-  ): Promise<WorkflowRun> {
-    return workflowRuns.getWorkflowRun(this.http, workflowRunId, options);
   }
 
   // ─────────────────────────────────────────────────────────────────────────────

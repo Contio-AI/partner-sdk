@@ -55,10 +55,6 @@ import {
   PartnerWorkspaceListResponse,
   ExportEntitiesRequest,
   ExportResponse,
-  // Workflow template-related imports
-  WorkflowTemplate,
-  WorkflowTemplateListParams,
-  WorkflowTemplateListResponse,
   // Template-related imports
   Template,
   TemplateListParams,
@@ -80,7 +76,6 @@ import * as credentials from './credentials';
 import * as idp from './idp';
 import * as toolkits from './toolkits';
 import * as templates from './templates';
-import * as workflowTemplates from './workflows';
 
 /**
  * Partner Admin API client for API key-authenticated admin endpoints.
@@ -1064,32 +1059,6 @@ export class PartnerAdminClient extends BaseClient {
    */
   async exportToolkit(toolkitId: string): Promise<ExportResponse> {
     return toolkits.exportToolkit(this.http, toolkitId);
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // Workflow Template endpoints
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  /**
-   * List workflow templates owned by the authenticated partner app.
-   *
-   * @param params - Optional pagination parameters
-   * @returns Paginated list of workflow template summaries
-   * @throws {ContioAPIError} If the request fails
-   */
-  async listWorkflowTemplates(params?: WorkflowTemplateListParams): Promise<WorkflowTemplateListResponse> {
-    return workflowTemplates.listWorkflowTemplates(this.http, params);
-  }
-
-  /**
-   * Get a workflow template by ID, including its DAG spec.
-   *
-   * @param workflowTemplateId - The unique workflow template ID
-   * @returns The workflow template with full details
-   * @throws {ContioAPIError} If the workflow template is not found
-   */
-  async getWorkflowTemplate(workflowTemplateId: string): Promise<WorkflowTemplate> {
-    return workflowTemplates.getWorkflowTemplate(this.http, workflowTemplateId);
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
