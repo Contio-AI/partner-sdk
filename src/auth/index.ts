@@ -18,7 +18,12 @@
  */
 
 export { OAuthClient } from './oauth';
-export type { AuthorizationUrlOptions, ExchangeCodeOptions } from './oauth';
+export type {
+  AuthorizationUrlOptions,
+  ExchangeCodeOptions,
+  CheckConsentOptions,
+  CheckConsentResult,
+} from './oauth';
 export { generatePKCE, computeCodeChallenge, PKCE_METHOD_S256 } from './pkce';
 export type { PKCEPair } from './pkce';
 export { ApiKeyClient } from './apiKey';

@@ -6,6 +6,7 @@ import axios, { AxiosInstance } from 'axios';
 import https from 'https';
 import qs from 'qs';
 import { OAuthConfig, OAuthTokenResponse, AuthTokens, InitiatePartnerAuthOptions } from '../models/auth';
+import type { OauthOAuthConsentCheckRequest, OauthOAuthConsentCheckResponse } from '../generated/api-types';
 import { PKCE_METHOD_S256 } from './pkce';
 
 /**
@@ -30,6 +31,41 @@ export interface ExchangeCodeOptions {
    * without it the exchange fails with `invalid_grant` and the code is spent.
    */
   codeVerifier?: string;
+}
+
+/**
+ * Options for checking whether a user has already granted consent
+ */
+export interface CheckConsentOptions {
+  /** Registered redirect URI for the OAuth flow (defaults to `config.redirectUri`) */
+  redirectUri?: string;
+  /** OAuth scopes to check consent for (defaults to `config.scope` or standard meeting scopes) */
+  scopes?: string[];
+  /** OAuth response type (e.g., `'code'`) */
+  responseType?: string;
+  /** OAuth CSRF protection state parameter */
+  state?: string;
+  /**
+   * PKCE code challenge (see `generatePKCE`). When set without `codeChallengeMethod`,
+   * `code_challenge_method` defaults to `'S256'`.
+   */
+  codeChallenge?: string;
+  /** PKCE code challenge method (e.g., `'S256'`) */
+  codeChallengeMethod?: string;
+}
+
+/**
+ * Consent status returned by `OAuthClient.checkConsent()`
+ */
+export interface CheckConsentResult {
+  /** Whether the user has already granted consent for all requested scopes */
+  hasConsent: boolean;
+  /** Whether the consent screen must be shown to the user */
+  requiresConsent: boolean;
+  /** Whether the login transaction session is valid */
+  sessionValid: boolean;
+  /** Optional redirect URL returned by the API */
+  redirectUrl?: string;
 }
 
 /**
@@ -476,28 +512,45 @@ export class OAuthClient {
   /**
    * Check if a user has already granted consent for the requested scopes.
    *
-   * Use this to determine if you can skip the consent screen for returning users.
+   * Use this after `/auth/verify` to determine if you can skip the consent screen for returning users.
+   * This reads `loginTxn` without consuming it (`POST /oauth2/authorize` consumes it).
    *
-   * @param email - User's email address
-   * @returns Consent status and optional redirect URL
-   * @throws {Error} If the check fails
+   * **Breaking change (v1.16.0):** The first parameter is now `loginTxn` (not `email`). Existing callers
+   * passing an email address still typecheck as `string` and will fail with 401 at runtime.
+   *
+   * @param loginTxn - Single-use login transaction returned by `/auth/verify` (bearer credential — do not log or place in URLs)
+   * @param options - Optional overrides for `redirectUri`, `scopes`, and OAuth/PKCE parameters
+   * @returns Consent status, session validity, and optional redirect URL
+   * @throws {Error} If the request is rejected (e.g. 400 invalid `redirect_uri`, 401 invalid/expired `login_txn`)
    */
-  async checkConsent(email: string): Promise<{
-    hasConsent: boolean;
-    requiresConsent: boolean;
-    redirectUrl?: string;
-  }> {
+  async checkConsent(loginTxn: string, options?: CheckConsentOptions): Promise<CheckConsentResult> {
     try {
       // Use Basic Auth for client authentication
       const auth = Buffer.from(`${this.config.clientId}:${this.config.clientSecret}`).toString('base64');
 
-      const response = await this.axiosInstance.post(
+      const configuredScopes = this.config.scope?.length
+        ? this.config.scope
+        : ['openid', 'profile', 'meetings:read', 'meetings:write'];
+
+      const payload: OauthOAuthConsentCheckRequest = {
+        client_id: this.config.clientId,
+        login_txn: loginTxn,
+        redirect_uri: options?.redirectUri ?? this.config.redirectUri,
+        scopes: options?.scopes?.length ? options.scopes : configuredScopes,
+        ...(options?.responseType && { response_type: options.responseType }),
+        ...(options?.state && { state: options.state }),
+        ...(options?.codeChallenge && {
+          code_challenge: options.codeChallenge,
+          code_challenge_method: options.codeChallengeMethod ?? PKCE_METHOD_S256,
+        }),
+        ...(!options?.codeChallenge && options?.codeChallengeMethod && {
+          code_challenge_method: options.codeChallengeMethod,
+        }),
+      };
+
+      const response = await this.axiosInstance.post<OauthOAuthConsentCheckResponse>(
         `${this.config.authorizationUrl?.replace('/oauth2/authorize', '/oauth2/check-consent')}`,
-        {
-          client_id: this.config.clientId,
-          email,
-          scope: this.config.scope?.join(' ') || 'openid profile meetings:read meetings:write',
-        },
+        payload,
         {
           headers: {
             'Authorization': `Basic ${auth}`,
@@ -506,7 +559,13 @@ export class OAuthClient {
         }
       );
 
-      return response.data;
+      const data = response.data;
+      return {
+        hasConsent: Boolean(data.has_consent),
+        requiresConsent: Boolean(data.requires_consent),
+        sessionValid: Boolean(data.session_valid),
+        ...(data.redirect_url !== undefined && { redirectUrl: data.redirect_url }),
+      };
     } catch (error) {
       throw new Error(`Failed to check consent: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
