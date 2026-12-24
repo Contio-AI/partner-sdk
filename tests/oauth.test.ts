@@ -638,32 +638,100 @@ describe('OAuthClient', () => {
   });
 
   describe('checkConsent', () => {
+    const loginTxn = 'Zm9vYmFyYmF6dGVzdHR4bg';
     const mockResponse = {
-      hasConsent: true,
-      requiresConsent: false,
-      redirectUrl: 'https://auth.contio.ai/oauth2/authorize?code=auth-code-123',
+      has_consent: true,
+      requires_consent: false,
+      session_valid: true,
     };
 
-    it('should check consent status', async () => {
+    it('should map snake_case consent response to camelCase without redirectUrl when absent', async () => {
       mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply(200, mockResponse);
 
-      const result = await client.checkConsent('user@example.com');
+      const result = await client.checkConsent(loginTxn);
 
-      expect(result.hasConsent).toBe(true);
-      expect(result.requiresConsent).toBe(false);
-      expect(result.redirectUrl).toBeDefined();
+      expect(result).toEqual({
+        hasConsent: true,
+        requiresConsent: false,
+        sessionValid: true,
+      });
+      expect('redirectUrl' in result).toBe(false);
     });
 
-    it('should send email, client_id, and scope', async () => {
+    it('should map optional redirect_url and negative consent status', async () => {
+      mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply(200, {
+        has_consent: false,
+        requires_consent: true,
+        session_valid: true,
+        redirect_url: 'https://partner.example.com/callback?code=auth-code-123',
+      });
+
+      const result = await client.checkConsent(loginTxn);
+
+      expect(result).toEqual({
+        hasConsent: false,
+        requiresConsent: true,
+        sessionValid: true,
+        redirectUrl: 'https://partner.example.com/callback?code=auth-code-123',
+      });
+    });
+
+    it('should send login_txn, client_id, redirect_uri, and scopes array', async () => {
       mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply((config) => {
         const body = JSON.parse(config.data);
-        expect(body.email).toBe('user@example.com');
-        expect(body.client_id).toBe('test-client-id');
-        expect(body.scope).toBe('openid profile meetings:read meetings:write');
+        expect(body).toEqual({
+          client_id: 'test-client-id',
+          login_txn: loginTxn,
+          redirect_uri: 'http://localhost:3000/callback',
+          scopes: ['openid', 'profile', 'meetings:read', 'meetings:write'],
+        });
+        expect(body.email).toBeUndefined();
+        expect(body.scope).toBeUndefined();
         return [200, mockResponse];
       });
 
-      await client.checkConsent('user@example.com');
+      await client.checkConsent(loginTxn);
+    });
+
+    it('should honor options overrides and optional OAuth/PKCE parameters', async () => {
+      mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply((config) => {
+        const body = JSON.parse(config.data);
+        expect(body).toEqual({
+          client_id: 'test-client-id',
+          login_txn: loginTxn,
+          redirect_uri: 'https://partner.example.com/custom-callback',
+          scopes: ['openid', 'meetings:read'],
+          response_type: 'code',
+          state: 'csrf-state-123',
+          code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+          code_challenge_method: 'S256',
+        });
+        return [200, mockResponse];
+      });
+
+      await client.checkConsent(loginTxn, {
+        redirectUri: 'https://partner.example.com/custom-callback',
+        scopes: ['openid', 'meetings:read'],
+        responseType: 'code',
+        state: 'csrf-state-123',
+        codeChallenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+      });
+    });
+
+    it('should fall back to default scopes when config.scope is empty', async () => {
+      const emptyScopeClient = new OAuthClient({
+        ...defaultConfig,
+        scope: [],
+      });
+      const emptyScopeMock = new MockAdapter((emptyScopeClient as any).axiosInstance);
+      emptyScopeMock.onPost('https://auth.contio.ai/oauth2/check-consent').reply((config) => {
+        const body = JSON.parse(config.data);
+        expect(body.scopes).toEqual(['openid', 'profile', 'meetings:read', 'meetings:write']);
+        return [200, mockResponse];
+      });
+
+      await emptyScopeClient.checkConsent(loginTxn);
+      emptyScopeMock.restore();
     });
 
     it('should use Basic Auth with client credentials', async () => {
@@ -673,15 +741,31 @@ describe('OAuthClient', () => {
         return [200, mockResponse];
       });
 
-      await client.checkConsent('user@example.com');
+      await client.checkConsent(loginTxn);
     });
 
-    it('should throw error on failure', async () => {
-      mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply(400);
+    it('should throw error on 400 failure without leaking login_txn', async () => {
+      mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply(400, {
+        code: 'BAD_REQUEST',
+        message: 'Missing required parameters',
+      });
 
-      await expect(client.checkConsent('user@example.com')).rejects.toThrow(
-        'Failed to check consent'
-      );
+      const err = await client.checkConsent(loginTxn).catch((e: Error) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toContain('Failed to check consent');
+      expect((err as Error).message).not.toContain(loginTxn);
+    });
+
+    it('should throw error on 401 invalid or expired login_txn without leaking login_txn', async () => {
+      mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply(401, {
+        code: 'UNAUTHORIZED',
+        message: 'Invalid or expired login transaction',
+      });
+
+      const err = await client.checkConsent(loginTxn).catch((e: Error) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toContain('Failed to check consent');
+      expect((err as Error).message).not.toContain(loginTxn);
     });
   });
 
