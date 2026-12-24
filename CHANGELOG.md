@@ -6,6 +6,24 @@ Versions prior to v1.3.0 were maintained in a private repository (history unavil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-24
+
+### Removed
+
+- **BREAKING**: Removed client methods targeting retired legacy DAG workflow endpoints (removed from the Partner API in v1.14):
+  - `PartnerAdminClient`: `listWorkflowTemplates`, `getWorkflowTemplate`
+  - `PartnerUserClient`: `listWorkflowRuns`, `createWorkflowRun`, `getWorkflowRun`
+- **BREAKING**: Removed the corresponding workflow model types (`src/models/workflows.ts`):
+  - `WorkflowTemplate`, `WorkflowTemplateSummary`, `WorkflowTemplateListResponse`, `WorkflowTemplateListParams`
+  - `WorkflowRun`, `WorkflowRunListResponse`, `WorkflowRunListParams`, `CreateWorkflowRunRequest`
+  - `WorkflowRunStatus`, `WorkflowRunOriginatingType`, `WorkflowRunTriggerType`
+
+### Changed
+
+- Moved `ExportMeetingTranscriptParams` from `src/models/workflows.ts` to `src/models/meetings.ts` (remains re-exported from `@contio/partner-sdk` and `@contio/partner-sdk/models` with no breaking change).
+- Bumped `SDK_VERSION` in `src/client/base.ts` to `2.0.0`.
+- Bumped `package.json` version to `2.0.0`.
+
 ## [1.16.0] - 2026-12-23
 
 ### Changed

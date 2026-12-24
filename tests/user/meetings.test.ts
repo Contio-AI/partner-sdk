@@ -13,6 +13,7 @@ import {
   AgendaItemListResponse,
   CreateAgendaItemRequest,
   UpdateAgendaItemRequest,
+  ExportMeetingTranscriptParams,
 } from '../../src/models';
 import { createUserTestContext, UserTestContext } from './setup';
 
@@ -557,6 +558,20 @@ describe('PartnerUserClient › Meetings', () => {
 
       expect(ctx.mockAxios.history.get[0].params.q).toBe('action items');
       expect(ctx.mockAxios.history.get[0].params.status).toBe('scheduled');
+    });
+  });
+
+  describe('exportMeetingTranscript', () => {
+    it('should export a meeting transcript as SRT text', async () => {
+      const srt = '1\n00:00:00,000 --> 00:00:02,000\nHello world\n';
+      const params: ExportMeetingTranscriptParams = { format: 'srt' };
+      ctx.mockAxios.onGet('/meetings/meeting-123/transcript/export').reply(200, srt);
+
+      const result = await ctx.userClient.exportMeetingTranscript('meeting-123', params);
+
+      expect(result).toBe(srt);
+      expect(ctx.mockAxios.history.get).toHaveLength(1);
+      expect(ctx.mockAxios.history.get[0].params).toEqual({ format: 'srt' });
     });
   });
 });
