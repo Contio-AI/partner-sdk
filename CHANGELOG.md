@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `WorkflowTemplate`, `WorkflowTemplateSummary`, `WorkflowTemplateListResponse`, `WorkflowTemplateListParams`
   - `WorkflowRun`, `WorkflowRunListResponse`, `WorkflowRunListParams`, `CreateWorkflowRunRequest`
   - `WorkflowRunStatus`, `WorkflowRunOriginatingType`, `WorkflowRunTriggerType`
+- **BREAKING**: Removed retired DAG workflow types and fields from toolkit models (`src/models/toolkits.ts`):
+  - `ManifestWorkflow`, `ManifestWorkflowSpec`
+  - `ToolkitManifest.workflows`, `ExportEntitiesRequest.workflow_ids`, `ExportSummary.workflows`
 
 ### Changed
 

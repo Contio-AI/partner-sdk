@@ -69,7 +69,6 @@ export interface ToolkitManifest {
   next_steps?: ManifestNextStep[];
   action_buttons?: ManifestActionButton[];
   shortcuts?: ManifestShortcut[];
-  workflows?: ManifestWorkflow[];
   canvas_templates?: ManifestCanvasTemplate[];
 }
 
@@ -182,30 +181,6 @@ export interface ManifestShortcutSpec {
   icon?: string;
   /** UI surfaces where this shortcut should appear. */
   surfaces?: ShortcutSurfaceInput[];
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Workflow Types
-// ─────────────────────────────────────────────────────────────────────────────
-
-export interface ManifestWorkflow {
-  /** Reference an existing workflow template by its database ID. */
-  id?: string;
-  /** Define a new workflow template to create during toolkit installation. */
-  spec?: ManifestWorkflowSpec;
-}
-
-export interface ManifestWorkflowSpec {
-  /** Manifest-internal identifier for this workflow. */
-  $id?: string;
-  /** Human-readable URL-safe identifier for this workflow. */
-  slug?: string;
-  /** The display name of the workflow template. */
-  name: string;
-  /** Optional description of what this workflow does. */
-  description?: string;
-  /** Raw JSON workflow spec conforming to the workflow DAG schema. */
-  spec: Record<string, unknown>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -394,8 +369,6 @@ export interface ExportEntitiesRequest {
   action_button_ids?: string[];
   /** Shortcut IDs to include. */
   shortcut_ids?: string[];
-  /** Workflow template IDs to include. */
-  workflow_ids?: string[];
   /** Canvas template IDs to include. */
   canvas_template_ids?: string[];
   /** Optional name for the exported manifest metadata. */
@@ -422,7 +395,6 @@ export interface ExportSummary {
   next_steps: number;
   action_buttons: number;
   shortcuts: number;
-  workflows: number;
   canvas_templates: number;
 }
 
