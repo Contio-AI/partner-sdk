@@ -529,9 +529,12 @@ export class OAuthClient {
       );
 
       const data = response.data;
+      if (!data.login_txn) {
+        throw new Error('Response missing login_txn');
+      }
       return {
         success: Boolean(data.success),
-        loginTxn: data.login_txn ?? '',
+        loginTxn: data.login_txn,
         ...(data.message !== undefined && { message: data.message }),
         ...(data.redirect && { redirect: data.redirect }),
       };

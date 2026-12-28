@@ -676,6 +676,17 @@ describe('OAuthClient', () => {
       await client.verifyPartnerAuth('user@example.com', '123456', 'session-123');
     });
 
+    it('should throw error when 200 response is missing login_txn', async () => {
+      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(200, {
+        success: true,
+        message: 'Authentication successful',
+      });
+
+      await expect(
+        client.verifyPartnerAuth('user@example.com', '123456', 'session-123')
+      ).rejects.toThrow('Failed to verify partner authentication: Response missing login_txn');
+    });
+
     it('should throw error on 400 failure without leaking code or session', async () => {
       mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(400, {
         error: 'invalid_request',
