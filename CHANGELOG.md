@@ -6,41 +6,11 @@ Versions prior to v1.3.0 were maintained in a private repository (history unavil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.0] - 2026-12-28
+## [1.16.0] - 2026-12-28
 
 ### Changed
 
-- Updated `OAuthClient.verifyPartnerAuth()` to align with the Partner API `POST /auth/verify` (`OauthPartnerAuthResponse`) contract:
-  - Maps the API's snake_case response (`success`, `message`, `redirect`, `login_txn`) to `VerifyPartnerAuthResult` (`success`, `loginTxn`, optional `message`, optional `redirect`), replacing the unmapped `{ redirectUrl?: string }` return type.
-  - Exposes `loginTxn` so callers can pass it directly to `checkConsent()` and `POST /oauth2/authorize`.
-- Exported `VerifyPartnerAuthResult` type from `@contio/partner-sdk` and `@contio/partner-sdk/auth`.
-- Bumped `SDK_VERSION` in `src/client/base.ts` to `2.1.0`.
-- Bumped `package.json` version to `2.1.0`.
-
-## [2.0.0] - 2026-12-24
-
-### Removed
-
-- **BREAKING**: Removed client methods targeting retired legacy DAG workflow endpoints (removed from the Partner API in v1.14):
-  - `PartnerAdminClient`: `listWorkflowTemplates`, `getWorkflowTemplate`
-  - `PartnerUserClient`: `listWorkflowRuns`, `createWorkflowRun`, `getWorkflowRun`
-- **BREAKING**: Removed the corresponding workflow model types (`src/models/workflows.ts`):
-  - `WorkflowTemplate`, `WorkflowTemplateSummary`, `WorkflowTemplateListResponse`, `WorkflowTemplateListParams`
-  - `WorkflowRun`, `WorkflowRunListResponse`, `WorkflowRunListParams`, `CreateWorkflowRunRequest`
-  - `WorkflowRunStatus`, `WorkflowRunOriginatingType`, `WorkflowRunTriggerType`
-
-### Changed
-
-- Moved `ExportMeetingTranscriptParams` from `src/models/workflows.ts` to `src/models/meetings.ts` (remains re-exported from `@contio/partner-sdk` and `@contio/partner-sdk/models` with no breaking change).
-- Bumped `SDK_VERSION` in `src/client/base.ts` to `2.0.0`.
-- Bumped `package.json` version to `2.0.0`.
-
-## [1.16.0] - 2026-12-23
-
-### Changed
-
-- **Breaking:** Updated `OAuthClient.checkConsent()` to match the Partner API
-  v1.17.0 `POST /oauth2/check-consent` contract:
+- Updated `OAuthClient.checkConsent()` to match the Partner API v1.17.0 `POST /oauth2/check-consent` contract:
   - Signature changed from `checkConsent(email: string)` to
     `checkConsent(loginTxn: string, options?: CheckConsentOptions)`. Because
     the first parameter remains a `string`, existing callers passing an email
@@ -55,15 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `requires_consent`, `session_valid`, optional `redirect_url`) to
     `CheckConsentResult` (`hasConsent`, `requiresConsent`, `sessionValid`,
     optional `redirectUrl`).
+- Updated `OAuthClient.verifyPartnerAuth()` to align with the Partner API `POST /auth/verify` (`OauthPartnerAuthResponse`) contract:
+  - Maps the API's snake_case response (`success`, `message`, `redirect`, `login_txn`) to `VerifyPartnerAuthResult` (`success`, `loginTxn`, optional `message`, optional `redirect`), replacing the unmapped `{ redirectUrl?: string }` return type.
+  - Exposes `loginTxn` so callers can pass it directly to `checkConsent()` and `POST /oauth2/authorize`.
+- Exported `VerifyPartnerAuthResult` type from `@contio/partner-sdk` and `@contio/partner-sdk/auth`.
 - Exported `CheckConsentOptions` and `CheckConsentResult` types from
   `@contio/partner-sdk` and `@contio/partner-sdk/auth`.
-- Bumped `SDK_VERSION` in `src/client/base.ts` to `1.16.0`.
-- Bumped `package.json` version to `1.16.0`.
-
-## [1.15.0] - 2026-12-23
-
-### Changed
-
+- Moved `ExportMeetingTranscriptParams` from `src/models/workflows.ts` to `src/models/meetings.ts` (remains re-exported from `@contio/partner-sdk` and `@contio/partner-sdk/models` with no breaking change).
+- Removed client methods targeting retired legacy DAG workflow endpoints (removed from the Partner API in v1.14):
+- Removed the corresponding workflow model types (`src/models/workflows.ts`):
 - Synchronized `specs/api/partner-openapi.json` and
   `src/generated/api-types.ts` from Partner API v1.12.0 to **v1.17.0**. Only
   the generated types change; no client methods are added. Notable differences:
@@ -85,8 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `assigned_to_email` and `assigned_to_name` on `ActionItem`, and
   `assigned_to_user_id`, `assigned_to_email`, and `assigned_to_name` on
   `CreateActionItemRequest` and `UpdateActionItemRequest`.
-- Bumped `SDK_VERSION` in `src/client/base.ts` to `1.15.0`.
-- Bumped `package.json` version to `1.15.0`.
+- Bumped `SDK_VERSION` in `src/client/base.ts` to `1.16.0`.
+- Bumped `package.json` version to `1.16.0`.
 
 ### Removed
 
