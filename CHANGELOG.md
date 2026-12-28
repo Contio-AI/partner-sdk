@@ -32,8 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Exported `CheckConsentOptions` and `CheckConsentResult` types from
   `@contio/partner-sdk` and `@contio/partner-sdk/auth`.
 - Moved `ExportMeetingTranscriptParams` from `src/models/workflows.ts` to `src/models/meetings.ts` (remains re-exported from `@contio/partner-sdk` and `@contio/partner-sdk/models` with no breaking change).
-- Removed client methods targeting retired legacy DAG workflow endpoints (removed from the Partner API in v1.14):
-- Removed the corresponding workflow model types (`src/models/workflows.ts`):
 - Synchronized `specs/api/partner-openapi.json` and
   `src/generated/api-types.ts` from Partner API v1.12.0 to **v1.17.0**. Only
   the generated types change; no client methods are added. Notable differences:
@@ -68,6 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pointed at them:
   - `RomeApiControllersExternalPartnerAdminSharedListResponseWorkflowPartnerWorkflowTemplateSummary`
   - `RomeApiControllersExternalPartnerUserSharedListResponseWorkflowRunPartnerWorkflowRunResponse`
+- Removed client methods targeting retired legacy DAG workflow endpoints (removed from the Partner API in v1.14):
+- Removed the corresponding workflow model types (`src/models/workflows.ts`):
 
 ## [1.14.0] - 2026-12-08
 
