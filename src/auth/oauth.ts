@@ -6,7 +6,12 @@ import axios, { AxiosInstance } from 'axios';
 import https from 'https';
 import qs from 'qs';
 import { OAuthConfig, OAuthTokenResponse, AuthTokens, InitiatePartnerAuthOptions } from '../models/auth';
-import type { OauthOAuthConsentCheckRequest, OauthOAuthConsentCheckResponse } from '../generated/api-types';
+import type {
+  OauthOAuthConsentCheckRequest,
+  OauthOAuthConsentCheckResponse,
+  OauthPartnerAuthResponse,
+  OauthPartnerAuthVerifyRequest,
+} from '../generated/api-types';
 import { PKCE_METHOD_S256 } from './pkce';
 
 /**
@@ -52,6 +57,24 @@ export interface CheckConsentOptions {
   codeChallenge?: string;
   /** PKCE code challenge method (e.g., `'S256'`) */
   codeChallengeMethod?: string;
+}
+
+/**
+ * Verification result returned by `OAuthClient.verifyPartnerAuth()`
+ */
+export interface VerifyPartnerAuthResult {
+  /** Whether passwordless verification succeeded */
+  success: boolean;
+  /** Optional status message from the API */
+  message?: string;
+  /** Optional redirect URL returned by the API */
+  redirect?: string;
+  /**
+   * Single-use login transaction (valid for 30 minutes) to send as `login_txn`
+   * on `checkConsent()` and `POST /oauth2/authorize`. Bearer credential — do not
+   * log or place in URLs.
+   */
+  loginTxn: string;
 }
 
 /**
@@ -472,29 +495,31 @@ export class OAuthClient {
   /**
    * Verify partner passwordless authentication.
    *
-   * Completes the passwordless login flow by verifying the code sent to the user's email.
+   * Completes the passwordless login flow by verifying the code sent to the user's email
+   * and returns the single-use `loginTxn` bearer credential required by `checkConsent()`
+   * and `POST /oauth2/authorize`.
    *
    * @param email - User's email address
    * @param code - Verification code from email
    * @param session - Session ID from initiatePartnerAuth
-   * @returns Redirect URL to complete OAuth flow
+   * @returns Verification result including `loginTxn` (bearer credential — do not log or place in URLs)
    * @throws {Error} If verification fails or code is invalid
    */
-  async verifyPartnerAuth(email: string, code: string, session: string): Promise<{
-    redirectUrl?: string;
-  }> {
+  async verifyPartnerAuth(email: string, code: string, session: string): Promise<VerifyPartnerAuthResult> {
     try {
       // Use Basic Auth for client authentication
       const auth = Buffer.from(`${this.config.clientId}:${this.config.clientSecret}`).toString('base64');
 
-      const response = await this.axiosInstance.post(
+      const payload: OauthPartnerAuthVerifyRequest = {
+        client_id: this.config.clientId,
+        email,
+        code,
+        session,
+      };
+
+      const response = await this.axiosInstance.post<OauthPartnerAuthResponse>(
         `${this.config.authorizationUrl?.replace('/oauth2/authorize', '/auth/verify')}`,
-        {
-          client_id: this.config.clientId,
-          email,
-          code,
-          session,
-        },
+        payload,
         {
           headers: {
             'Authorization': `Basic ${auth}`,
@@ -503,7 +528,16 @@ export class OAuthClient {
         }
       );
 
-      return response.data;
+      const data = response.data;
+      if (!data.login_txn) {
+        throw new Error('Response missing login_txn');
+      }
+      return {
+        success: Boolean(data.success),
+        loginTxn: data.login_txn,
+        ...(data.message !== undefined && { message: data.message }),
+        ...(data.redirect && { redirect: data.redirect }),
+      };
     } catch (error) {
       throw new Error(`Failed to verify partner authentication: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }

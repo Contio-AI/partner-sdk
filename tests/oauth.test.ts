@@ -591,25 +591,75 @@ describe('OAuthClient', () => {
   });
 
   describe('verifyPartnerAuth', () => {
+    const loginTxn = 'Zm9vYmFyYmF6dGVzdHR4bg';
     const mockResponse = {
-      redirectUrl: 'https://auth.contio.ai/oauth2/authorize?code=auth-code-123',
+      success: true,
+      message: 'Authentication successful',
+      redirect: 'https://app.example.com/dashboard',
+      login_txn: loginTxn,
     };
 
-    it('should verify partner authentication', async () => {
+    it('should map OauthPartnerAuthResponse fields to camelCase VerifyPartnerAuthResult', async () => {
       mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(200, mockResponse);
 
       const result = await client.verifyPartnerAuth('user@example.com', '123456', 'session-123');
 
-      expect(result.redirectUrl).toBe('https://auth.contio.ai/oauth2/authorize?code=auth-code-123');
+      expect(result).toEqual({
+        success: true,
+        message: 'Authentication successful',
+        redirect: 'https://app.example.com/dashboard',
+        loginTxn,
+      });
+      expect('redirectUrl' in result).toBe(false);
+    });
+
+    it('should omit redirect when empty or absent and omit message when absent', async () => {
+      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(200, {
+        success: true,
+        redirect: '',
+        login_txn: loginTxn,
+      });
+
+      const result = await client.verifyPartnerAuth('user@example.com', '123456', 'session-123');
+
+      expect(result).toEqual({
+        success: true,
+        loginTxn,
+      });
+      expect('redirect' in result).toBe(false);
+      expect('message' in result).toBe(false);
+    });
+
+    it('should return loginTxn usable directly with checkConsent()', async () => {
+      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(200, mockResponse);
+      mockAxios.onPost('https://auth.contio.ai/oauth2/check-consent').reply((config) => {
+        const body = JSON.parse(config.data);
+        expect(body.login_txn).toBe(loginTxn);
+        return [
+          200,
+          {
+            has_consent: true,
+            requires_consent: false,
+            session_valid: true,
+          },
+        ];
+      });
+
+      const verified = await client.verifyPartnerAuth('user@example.com', '123456', 'session-123');
+      const consent = await client.checkConsent(verified.loginTxn);
+
+      expect(consent.hasConsent).toBe(true);
     });
 
     it('should send all required parameters', async () => {
       mockAxios.onPost('https://auth.contio.ai/auth/verify').reply((config) => {
         const body = JSON.parse(config.data);
-        expect(body.email).toBe('user@example.com');
-        expect(body.code).toBe('123456');
-        expect(body.session).toBe('session-123');
-        expect(body.client_id).toBe('test-client-id');
+        expect(body).toEqual({
+          client_id: 'test-client-id',
+          email: 'user@example.com',
+          code: '123456',
+          session: 'session-123',
+        });
         return [200, mockResponse];
       });
 
@@ -626,14 +676,43 @@ describe('OAuthClient', () => {
       await client.verifyPartnerAuth('user@example.com', '123456', 'session-123');
     });
 
-    it('should throw error on failure', async () => {
-      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(400, {
-        error: 'invalid_code',
+    it('should throw error when 200 response is missing login_txn', async () => {
+      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(200, {
+        success: true,
+        message: 'Authentication successful',
       });
 
       await expect(
-        client.verifyPartnerAuth('user@example.com', 'wrong-code', 'session-123')
-      ).rejects.toThrow('Failed to verify partner authentication');
+        client.verifyPartnerAuth('user@example.com', '123456', 'session-123')
+      ).rejects.toThrow('Failed to verify partner authentication: Response missing login_txn');
+    });
+
+    it('should throw error on 400 failure without leaking code or session', async () => {
+      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(400, {
+        error: 'invalid_request',
+      });
+
+      const err = await client
+        .verifyPartnerAuth('user@example.com', 'secret-code-123', 'secret-session-456')
+        .catch((e: Error) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toContain('Failed to verify partner authentication');
+      expect((err as Error).message).not.toContain('secret-code-123');
+      expect((err as Error).message).not.toContain('secret-session-456');
+    });
+
+    it('should throw error on 401 failure without leaking code or session', async () => {
+      mockAxios.onPost('https://auth.contio.ai/auth/verify').reply(401, {
+        error: 'invalid_code',
+      });
+
+      const err = await client
+        .verifyPartnerAuth('user@example.com', 'wrong-code-789', 'secret-session-456')
+        .catch((e: Error) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toContain('Failed to verify partner authentication');
+      expect((err as Error).message).not.toContain('wrong-code-789');
+      expect((err as Error).message).not.toContain('secret-session-456');
     });
   });
 
