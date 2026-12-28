@@ -179,16 +179,6 @@ describe('PartnerAdminClient › Toolkit Versions', () => {
           },
         },
       ],
-      workflows: [
-        {
-          spec: {
-            $id: 'follow-up-workflow',
-            name: 'Follow-up Workflow',
-            description: 'Automated follow-up after meeting',
-            spec: { nodes: [], edges: [] },
-          },
-        },
-      ],
       canvas_templates: [
         {
           spec: {
@@ -236,7 +226,6 @@ describe('PartnerAdminClient › Toolkit Versions', () => {
         next_steps: [],
         action_buttons: [],
         shortcuts: [],
-        workflows: [],
         canvas_templates: [],
       },
       changelog: 'New features added',
@@ -270,7 +259,6 @@ describe('PartnerAdminClient › Toolkit Versions', () => {
       const version = await ctx.adminClient.createToolkitVersion('toolkit-123', createRequest);
 
       expect(version.manifest.shortcuts).toBeDefined();
-      expect(version.manifest.workflows).toBeDefined();
       expect(version.manifest.canvas_templates).toBeDefined();
       expect(version.manifest.shortcuts).toHaveLength(1);
       expect(version.manifest.shortcuts![0].spec?.$id).toBe('quick-summary');
@@ -380,7 +368,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
       next_steps: [],
       action_buttons: [],
       shortcuts: [],
-      workflows: [],
       canvas_templates: [],
     },
     summary: {
@@ -388,7 +375,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
       next_steps: 2,
       action_buttons: 3,
       shortcuts: 0,
-      workflows: 1,
       canvas_templates: 2,
     },
     warnings: [],
@@ -397,7 +383,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
   describe('exportEntities', () => {
     const exportRequest: ExportEntitiesRequest = {
       template_ids: ['template-uuid-1'],
-      workflow_ids: ['workflow-uuid-1'],
       canvas_template_ids: ['canvas-uuid-1', 'canvas-uuid-2'],
       name: 'My Export',
     };
@@ -409,7 +394,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
 
       expect(response.summary.templates).toBe(1);
       expect(response.summary.next_steps).toBe(2);
-      expect(response.summary.workflows).toBe(1);
       expect(response.summary.canvas_templates).toBe(2);
       expect(response.metadata?.name).toBe('Exported Bundle');
     });
@@ -418,7 +402,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
       ctx.mockAxios.onPost('/toolkits/export').reply((config) => {
         const body = JSON.parse(config.data);
         expect(body.template_ids).toEqual(['template-uuid-1']);
-        expect(body.workflow_ids).toEqual(['workflow-uuid-1']);
         expect(body.canvas_template_ids).toEqual(['canvas-uuid-1', 'canvas-uuid-2']);
         expect(body.name).toBe('My Export');
         return [200, mockExportResponse];
@@ -445,7 +428,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
 
       expect(response.manifest).toBeDefined();
       expect(response.summary.action_buttons).toBe(3);
-      expect(response.summary.workflows).toBe(1);
       expect(response.summary.canvas_templates).toBe(2);
     });
 
@@ -456,7 +438,6 @@ describe('PartnerAdminClient › Toolkit Export', () => {
 
       expect(response.manifest.schema_version).toBe('1');
       expect(response.manifest.shortcuts).toBeDefined();
-      expect(response.manifest.workflows).toBeDefined();
       expect(response.manifest.canvas_templates).toBeDefined();
     });
   });
