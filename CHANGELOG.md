@@ -6,6 +6,17 @@ Versions prior to v1.3.0 were maintained in a private repository (history unavil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-28
+
+### Changed
+
+- Updated `OAuthClient.verifyPartnerAuth()` to align with the Partner API `POST /auth/verify` (`OauthPartnerAuthResponse`) contract:
+  - Maps the API's snake_case response (`success`, `message`, `redirect`, `login_txn`) to `VerifyPartnerAuthResult` (`success`, `loginTxn`, optional `message`, optional `redirect`), replacing the unmapped `{ redirectUrl?: string }` return type.
+  - Exposes `loginTxn` so callers can pass it directly to `checkConsent()` and `POST /oauth2/authorize`.
+- Exported `VerifyPartnerAuthResult` type from `@contio/partner-sdk` and `@contio/partner-sdk/auth`.
+- Bumped `SDK_VERSION` in `src/client/base.ts` to `2.1.0`.
+- Bumped `package.json` version to `2.1.0`.
+
 ## [2.0.0] - 2026-12-24
 
 ### Removed

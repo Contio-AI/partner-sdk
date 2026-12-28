@@ -17,6 +17,7 @@ export type {
   ExchangeCodeOptions,
   CheckConsentOptions,
   CheckConsentResult,
+  VerifyPartnerAuthResult,
 } from './auth/oauth';
 export { generatePKCE, computeCodeChallenge, PKCE_METHOD_S256 } from './auth/pkce';
 export type { PKCEPair } from './auth/pkce';
