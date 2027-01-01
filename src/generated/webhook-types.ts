@@ -4,8 +4,8 @@
  * THIS FILE IS AUTO-GENERATED - DO NOT EDIT
  *
  * Source: specs/asyncapi/webhooks.yaml
- * Spec version: 1.16.0
- * Generated: 2026-12-23T09:10:06.255Z
+ * Spec version: 1.17.0
+ * Generated: 2027-01-01T09:10:05.966Z
  *
  * Regenerate: npm run gen-webhook-types
  */
